@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Life Sim v2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#7C6FFF;--primary-glow:rgba(124,111,255,0.35);
+  --secondary:#FF6B9D;--accent:#00E5C3;--gold:#FFD166;--danger:#FF5E5B;
+  --bg:#09090F;--bg1:#10101C;--bg2:#181828;--bg3:#222238;--bg4:#2C2C48;
+  --txt:#EEEEFA;--txt2:#9896B8;--txt3:#5A5878;
+  --font:'Syne',sans-serif;--mono:'DM Sans',sans-serif;
+  --r:14px;--r2:20px;--r3:28px;--shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:var(--mono);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{text-shadow:0 0 12px rgba(124,111,255,0.4)}50%{text-shadow:0 0 28px rgba(124,111,255,0.9),0 0 48px rgba(124,111,255,0.5)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes expPop{0%{transform:scale(1);color:var(--accent)}50%{transform:scale(1.35);color:var(--gold)}100%{transform:scale(1);color:var(--txt)}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes borderGlow{0%,100%{box-shadow:0 0 8px var(--primary-glow)}50%{box-shadow:0 0 22px var(--primary-glow),0 0 44px var(--primary-glow)}}
+@keyframes mapPulse{0%,100%{box-shadow:0 0 0 0 var(--primary-glow)}50%{box-shadow:0 0 0 10px rgba(124,111,255,0)}}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-60px)}}
+.screen{display:none;min-height:100vh;padding:2rem 1rem;max-width:1200px;margin:0 auto;animation:fadeIn .3s ease;flex-direction:column;}
+.screen.active{display:flex;}
+.btn{background:var(--bg3);color:var(--txt);border:2px solid transparent;padding:.9rem 1.4rem;border-radius:var(--r);font-family:var(--font);font-size:.95rem;font-weight:700;cursor:pointer;transition:all .22s ease;text-align:center;width:100%;letter-spacing:.3px;}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 18px var(--primary-glow);border-color:var(--primary);}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover:not(:disabled){background:#6a5eed;}
+.btn-accent{background:var(--secondary);color:#fff;}
+.btn-accent:hover:not(:disabled){background:#e55a8a;}
+.btn-ghost{background:transparent;border-color:var(--bg4);color:var(--txt2);}
+.btn-ghost:hover:not(:disabled){background:var(--bg3);border-color:var(--primary);}
+.diff-badge{display:inline-block;padding:.22rem .7rem;border-radius:6px;font-size:.72rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;}
+.diff-beginner{background:rgba(0,229,195,.12);color:var(--accent);}
+.diff-intermediate{background:rgba(255,209,102,.12);color:var(--gold);}
+.diff-advanced{background:rgba(255,94,91,.12);color:var(--danger);}
+/* SPLASH */
+#screen-splash{justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;}
+#screen-splash::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(124,111,255,.12) 0%,transparent 70%);pointer-events:none;}
+.splash-logo{font-family:var(--font);font-size:3.8rem;font-weight:800;color:var(--primary);animation:glow 2.5s infinite;margin-bottom:.3rem;line-height:1;}
+.splash-sub{font-size:1.05rem;color:var(--txt2);margin-bottom:.4rem;font-style:italic;}
+.splash-version{font-size:.75rem;color:var(--txt3);background:var(--bg2);padding:.2rem .7rem;border-radius:20px;display:inline-block;margin-bottom:2.5rem;}
+.splash-emoji{font-size:1.8rem;letter-spacing:.7rem;margin-bottom:2.5rem;filter:drop-shadow(0 0 8px rgba(124,111,255,.4));}
+.splash-btns{display:flex;flex-direction:column;gap:.9rem;width:100%;max-width:280px;}
+.splash-footer{position:absolute;bottom:1.5rem;left:0;right:0;text-align:center;}
+.splash-footer a{color:var(--txt3);font-size:.78rem;text-decoration:none;transition:color .2s;}
+.splash-footer a:hover{color:var(--primary);}
+/* SETUP */
+#screen-setup{justify-content:center;align-items:center;}
+.setup-box{background:var(--bg1);padding:2.5rem 2rem;border-radius:var(--r2);border:1px solid var(--bg4);width:100%;max-width:440px;box-shadow:var(--shadow);}
+.setup-box h2{font-family:var(--font);font-size:1.8rem;margin-bottom:.4rem;}
+.setup-step-hint{font-size:.82rem;color:var(--txt3);background:var(--bg3);padding:.3rem .8rem;border-radius:20px;display:inline-block;margin-bottom:1.5rem;}
+.form-label{font-size:.82rem;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.5rem;display:block;}
+input[type=text]{width:100%;padding:.85rem 1rem;margin-bottom:1.5rem;background:var(--bg);border:1.5px solid var(--bg4);border-radius:var(--r);color:var(--txt);font-family:var(--mono);font-size:1rem;outline:none;transition:border-color .2s;}
+input[type=text]:focus{border-color:var(--primary);}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1.8rem;}
+.avatar-card{font-size:2rem;text-align:center;padding:.7rem;background:var(--bg);border-radius:var(--r);cursor:pointer;border:2px solid transparent;transition:.22s;user-select:none;}
+.avatar-card.selected{border-color:var(--primary);background:var(--bg3);transform:scale(1.1);box-shadow:0 0 14px var(--primary-glow);}
+/* HUB */
+.hub-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;background:var(--bg1);padding:1.2rem 1.5rem;border-radius:var(--r2);border:1px solid var(--bg3);box-shadow:var(--shadow);flex-wrap:wrap;gap:1rem;}
+.player-info{display:flex;align-items:center;gap:1rem;}
+.player-avatar{font-size:2.2rem;background:var(--bg3);border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid var(--bg4);}
+.player-name{font-family:var(--font);font-size:1.1rem;font-weight:700;margin-bottom:.2rem;}
+.level-badge{background:var(--primary);padding:.18rem .7rem;border-radius:20px;font-size:.78rem;font-weight:700;display:inline-block;}
+.exp-container{flex-grow:1;max-width:320px;}
+.exp-labels{display:flex;justify-content:space-between;font-size:.78rem;color:var(--txt2);margin-bottom:.4rem;}
+.exp-bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;}
+.exp-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0%;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.hub-nav-btns{display:flex;gap:.5rem;flex-wrap:wrap;}
+.hub-nav-btns .btn{padding:.6rem 1rem;font-size:.85rem;}
+/* WORLD MAP */
+.world-map-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.scenario-path{display:flex;flex-direction:column;gap:1.2rem;position:relative;padding-left:2rem;}
+.scenario-path::before{content:'';position:absolute;left:.85rem;top:2rem;bottom:2rem;width:2px;background:linear-gradient(to bottom,var(--primary),var(--bg4));border-radius:2px;}
+.scenario-node{display:flex;align-items:center;gap:1.2rem;position:relative;}
+.node-dot{width:1.7rem;height:1.7rem;border-radius:50%;background:var(--bg4);border:2px solid var(--bg3);flex-shrink:0;margin-left:-2.85rem;z-index:1;display:flex;align-items:center;justify-content:center;font-size:.65rem;transition:.3s;color:#fff;}
+.node-dot.done{background:var(--accent);border-color:var(--accent);}
+.node-dot.active{background:var(--primary);border-color:var(--primary);animation:mapPulse 2s infinite;}
+.scenario-card{background:var(--bg1);border-radius:var(--r2);padding:1.4rem 1.6rem;border:1.5px solid var(--bg3);cursor:pointer;transition:transform .22s,box-shadow .22s,border-color .22s;flex:1;box-shadow:0 4px 18px rgba(0,0,0,.3);display:flex;align-items:center;gap:1.2rem;}
+.scenario-card:hover:not(.locked){transform:translateY(-4px);box-shadow:0 10px 28px rgba(0,0,0,.45);border-color:var(--primary);}
+.scenario-card.locked{opacity:.48;cursor:not-allowed;filter:grayscale(.7);}
+.scenario-card.done-card{border-color:rgba(0,229,195,.3);}
+.sc-emoji{font-size:2.8rem;flex-shrink:0;}
+.sc-info{flex:1;}
+.sc-name{font-family:var(--font);font-size:1.05rem;font-weight:700;margin-bottom:.3rem;}
+.sc-setting{font-size:.83rem;color:var(--txt2);line-height:1.4;margin-bottom:.5rem;}
+.sc-footer{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
+.status-badge{font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:6px;text-transform:uppercase;letter-spacing:.5px;}
+.status-available{background:rgba(124,111,255,.15);color:var(--primary);animation:pulse 2s infinite;}
+.status-done{background:rgba(0,229,195,.12);color:var(--accent);}
+.status-locked{background:rgba(255,94,91,.1);color:var(--danger);}
+.sc-stars{color:var(--gold);font-size:.85rem;}
+/* QUIZ BANNER */
+.quiz-banner{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--primary);padding:1.4rem 1.6rem;border-radius:var(--r2);margin-bottom:1.8rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;animation:borderGlow 3s infinite;}
+.quiz-banner.hidden{display:none;}
+/* INTRO */
+#screen-intro{align-items:center;text-align:center;max-width:720px;margin:0 auto;}
+.intro-emoji{font-size:5rem;margin-bottom:1rem;filter:drop-shadow(0 0 18px var(--primary-glow));}
+.intro-title{font-family:var(--font);font-size:2.4rem;font-weight:800;margin-bottom:.4rem;}
+.intro-setting{font-size:1.05rem;color:var(--txt2);max-width:580px;margin-bottom:2rem;}
+.focus-box{text-align:left;background:var(--bg2);padding:1.4rem 1.8rem;border-radius:var(--r);margin-bottom:1.8rem;width:100%;border-left:4px solid var(--secondary);}
+.focus-box h4{color:var(--secondary);font-size:.85rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.9rem;}
+.focus-box li{margin-bottom:.6rem;margin-left:1.3rem;color:var(--txt);font-size:.95rem;}
+.vocab-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:2rem;width:100%;}
+.vp-card{background:var(--bg2);padding:.9rem 1.1rem;border-radius:var(--r);border-left:3px solid var(--primary);}
+.vp-word{font-family:var(--font);font-weight:700;font-size:1rem;color:var(--txt);}
+.vp-meaning{font-size:.82rem;color:var(--txt2);margin-top:.15rem;}
+/* GAME */
+#screen-game{padding:0;height:100vh;max-height:100vh;overflow:hidden;position:relative;max-width:100%;}
+.game-header{padding:.9rem 1.4rem;background:var(--bg1);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bg3);z-index:10;position:relative;}
+.game-title{font-family:var(--font);font-weight:700;font-size:1rem;}
+.game-progress-pill{color:var(--txt2);font-size:.82rem;background:var(--bg3);padding:.22rem .75rem;border-radius:20px;margin-left:.8rem;}
+.game-exp-counter{color:var(--accent);font-weight:700;font-size:1rem;display:flex;align-items:center;gap:.4rem;}
+.npc-area{padding:1.4rem 1rem;height:43%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,var(--bg2) 0%,var(--bg) 100%);}
+.npc-avatar-wrap{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.8rem;margin-bottom:.7rem;border:3px solid var(--bg4);}
+.npc-name-tag{font-family:var(--font);font-weight:700;font-size:.92rem;color:var(--txt2);margin-bottom:.7rem;}
+.speech-bubble{background:var(--bg2);padding:1.1rem 1.6rem;border-radius:18px;border-top-left-radius:0;position:relative;max-width:680px;width:100%;font-size:1.05rem;line-height:1.65;min-height:68px;border:1px solid var(--bg4);}
+.speech-bubble::before{content:'';position:absolute;top:0;left:-16px;border:16px solid transparent;border-right-color:var(--bg2);border-top-color:var(--bg2);}
+.tw-cursor{display:inline-block;width:2px;height:1em;background:var(--primary);margin-left:2px;vertical-align:text-bottom;animation:blink .8s step-end infinite;}
+.context-tag{font-size:.78rem;font-style:italic;color:var(--txt3);margin-top:.9rem;background:rgba(255,255,255,.04);padding:.22rem .9rem;border-radius:20px;}
+.choice-area{height:57%;background:var(--bg2);padding:1.3rem 1.2rem;border-top-left-radius:var(--r3);border-top-right-radius:var(--r3);display:flex;flex-direction:column;gap:.7rem;overflow-y:auto;}
+.choice-label{color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:.75rem;flex-shrink:0;}
+.choice-btn{display:flex;align-items:center;text-align:left;padding:.9rem 1.1rem;background:var(--bg3);border:2px solid transparent;border-radius:var(--r);color:var(--txt);font-family:var(--mono);cursor:pointer;transition:.18s;opacity:0;animation:slideUp .3s ease forwards;font-size:.95rem;line-height:1.5;flex-shrink:0;}
+.choice-btn:nth-child(2){animation-delay:.07s}.choice-btn:nth-child(3){animation-delay:.14s}.choice-btn:nth-child(4){animation-delay:.21s}
+.choice-btn:hover:not(:disabled){border-color:var(--primary);background:#242040;transform:translateY(-2px);}
+.choice-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.choice-letter{font-family:var(--font);font-weight:800;color:var(--primary);margin-right:.9rem;background:var(--bg);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0;font-size:.92rem;}
+/* FEEDBACK */
+.feedback-overlay{position:absolute;bottom:0;left:0;width:100%;height:88%;background:var(--bg1);border-top-left-radius:var(--r3);border-top-right-radius:var(--r3);padding:1.8rem 1.4rem;box-shadow:0 -20px 60px rgba(0,0,0,.8);transform:translateY(100%);transition:transform .42s cubic-bezier(.175,.885,.32,1.275);display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.feedback-overlay.show{transform:translateY(0);}
+.fb-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.3rem;}
+.fb-badge{padding:.35rem .9rem;border-radius:8px;font-family:var(--font);font-weight:800;font-size:1rem;letter-spacing:.4px;}
+.fb-badge.perfect{background:rgba(0,229,195,.12);color:var(--accent);border:1px solid rgba(0,229,195,.28);}
+.fb-badge.acceptable{background:rgba(255,209,102,.12);color:var(--gold);border:1px solid rgba(255,209,102,.28);}
+.fb-badge.incorrect{background:rgba(255,94,91,.12);color:var(--danger);border:1px solid rgba(255,94,91,.28);}
+.fb-exp{font-family:var(--font);font-weight:800;color:var(--accent);font-size:1.35rem;}
+.fb-section{margin-bottom:1rem;background:var(--bg);padding:1.1rem;border-radius:var(--r);border-left:3px solid var(--bg4);}
+.fb-section.better{border-left-color:var(--accent);}
+.fb-section.grammar{border-left-color:var(--primary);}
+.fb-section.vocab-sec{border-left-color:var(--gold);}
+.fb-section h4{color:var(--txt3);margin-bottom:.5rem;font-size:.75rem;text-transform:uppercase;letter-spacing:1.4px;}
+.fb-grammar{font-family:var(--mono);color:var(--txt);font-size:.88rem;line-height:1.55;}
+/* COMPLETE */
+#screen-complete{align-items:center;text-align:center;justify-content:center;}
+#confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+.confetti-piece{position:absolute;top:-20px;animation:confettiFall 3s linear infinite;}
+.score-ring{width:170px;height:170px;border-radius:50%;border:8px solid var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:1.8rem auto;box-shadow:0 0 40px var(--primary-glow);background:var(--bg1);}
+.score-pct{font-family:var(--font);font-size:2.8rem;font-weight:800;}
+.complete-stats{display:flex;gap:1.5rem;margin-bottom:2.5rem;flex-wrap:wrap;justify-content:center;}
+.stat-box{background:var(--bg1);padding:1.3rem 2.2rem;border-radius:var(--r);border:1px solid var(--bg3);}
+.stat-val{font-family:var(--font);font-size:2rem;font-weight:800;}
+.stat-lbl{font-size:.78rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.8px;margin-top:.2rem;}
+/* VOCAB */
+.log-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem;}
+.log-header h2{font-family:var(--font);font-size:1.6rem;}
+.controls-row{display:flex;gap:.8rem;margin-bottom:1.8rem;flex-wrap:wrap;}
+.controls-row input,.controls-row select{padding:.75rem 1rem;background:var(--bg1);border:1.5px solid var(--bg3);color:var(--txt);border-radius:var(--r);font-family:var(--mono);font-size:.9rem;outline:none;transition:border-color .2s;}
+.controls-row input:focus,.controls-row select:focus{border-color:var(--primary);}
+.controls-row input{flex-grow:1;}
+.grid-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.1rem;}
+.vocab-item{background:var(--bg1);padding:1.2rem;border-radius:var(--r);border-left:4px solid var(--primary);transition:transform .18s;}
+.vocab-item:hover{transform:translateY(-3px);}
+.vocab-item .v-word{font-family:var(--font);font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:.2rem;}
+.vocab-item .v-meaning{color:var(--txt);margin-bottom:.5rem;font-size:.95rem;}
+.scenario-tag{font-size:.72rem;background:var(--bg3);padding:.18rem .55rem;border-radius:5px;color:var(--txt2);display:inline-block;}
+/* ACHIEVEMENTS */
+.ach-card{display:flex;align-items:center;gap:1.1rem;background:var(--bg1);padding:1.2rem;border-radius:var(--r);border:1px solid var(--bg3);opacity:.38;filter:grayscale(1);transition:.25s;}
+.ach-card.unlocked{opacity:1;filter:none;border-color:rgba(255,209,102,.4);box-shadow:0 4px 18px rgba(255,209,102,.1);}
+.ach-icon{font-size:2.2rem;background:var(--bg);width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0;}
+.ach-name{font-family:var(--font);font-size:1rem;font-weight:700;margin-bottom:.2rem;}
+.ach-desc{font-size:.82rem;color:var(--txt2);}
+/* QUIZ */
+.quiz-card{background:var(--bg1);padding:2.2rem 1.8rem;border-radius:var(--r2);text-align:center;max-width:560px;width:100%;margin:1.3rem auto;border:1px solid var(--bg3);}
+.quiz-q-type{color:var(--txt3);font-size:.78rem;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:.9rem;}
+.quiz-word{font-family:var(--font);font-size:2rem;font-weight:800;color:var(--primary);margin-bottom:1.8rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.7rem;}
+.quiz-prog-bar{height:6px;background:var(--bg3);border-radius:3px;margin:.7rem 0 1rem;}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:3px;transition:width .4s;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1.1rem;margin-bottom:2rem;}
+.stats-card{background:var(--bg1);padding:1.4rem;border-radius:var(--r);border:1px solid var(--bg3);text-align:center;}
+.s-val{font-family:var(--font);font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.s-lbl{font-size:.75rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.8px;margin-top:.3rem;}
+.perf-bar-wrap{margin-top:.5rem;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.perf-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px;transition:width .6s;}
+/* DEVELOPER */
+#screen-dev{justify-content:center;align-items:center;}
+.dev-card{background:var(--bg1);border-radius:var(--r2);padding:2.5rem 2rem;border:1px solid var(--bg4);max-width:520px;width:100%;text-align:center;position:relative;overflow:hidden;}
+.dev-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(124,111,255,.15),transparent 70%);pointer-events:none;}
+.dev-card::after{content:'';position:absolute;bottom:-60px;left:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,229,195,.1),transparent 70%);pointer-events:none;}
+.dev-avatar{width:100px;height:100px;border-radius:50%;border:3px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:3rem;margin:0 auto 1.4rem;background:var(--bg3);box-shadow:0 0 24px var(--primary-glow);animation:borderGlow 3s infinite;}
+.dev-name{font-family:var(--font);font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.3rem;}
+.dev-nim{font-size:.92rem;color:var(--txt2);margin-bottom:1.6rem;}
+.dev-divider{height:1px;background:var(--bg4);margin:1.4rem 0;}
+.dev-tags{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1.4rem;}
+.dev-tag{padding:.28rem .75rem;background:var(--bg3);border-radius:20px;font-size:.78rem;color:var(--txt2);}
+.dev-about{font-size:.88rem;color:var(--txt2);line-height:1.65;margin-bottom:1.4rem;}
+.dev-credits{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;margin-bottom:.5rem;}
+.dev-credit .dc-val{font-family:var(--font);font-size:1.5rem;font-weight:800;color:var(--gold);}
+.dev-credit .dc-lbl{font-size:.72rem;color:var(--txt3);}
+.version-pill{display:inline-flex;align-items:center;gap:.4rem;background:var(--bg3);padding:.3rem .9rem;border-radius:20px;font-size:.78rem;color:var(--txt2);margin-bottom:1.5rem;}
+.version-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+/* TOAST */
+#toast{position:fixed;top:1.2rem;right:1.2rem;background:var(--bg2);border-left:4px solid var(--gold);padding:.9rem 1.3rem;border-radius:var(--r);box-shadow:0 12px 36px rgba(0,0,0,.6);display:flex;align-items:center;gap:.9rem;z-index:3000;transform:translateX(130%);transition:transform .4s cubic-bezier(.175,.885,.32,1.275);max-width:290px;}
+#toast.show{transform:translateX(0);}
+#pres-badge{position:fixed;top:.7rem;right:.7rem;background:rgba(255,107,157,.92);color:#fff;padding:.3rem .8rem;border-radius:20px;font-weight:700;z-index:2001;display:none;font-size:.75rem;}
+@media(max-width:600px){
+  .hub-header{flex-direction:column;align-items:stretch;}
+  .exp-container{max-width:100%;}
+  .vocab-preview-grid{grid-template-columns:1fr;}
+  .complete-stats{flex-direction:column;gap:.9rem;width:100%;}
+  .stat-box{width:100%;}
+  .speech-bubble{font-size:.92rem;padding:1rem 1.2rem;}
+  .choice-btn{padding:.8rem .9rem;font-size:.88rem;}
+  .splash-logo{font-size:2.8rem;}
+  .scenario-path{padding-left:1.5rem;}
+  .scenario-card{flex-direction:column;align-items:flex-start;gap:.6rem;}
+}
+</style>
+</head>
+<body>
+<div id="pres-badge">📽️ Presentation Mode ON</div>
+<div id="toast">
+  <div style="font-size:1.8rem">🏆</div>
+  <div>
+    <div style="font-size:.72rem;color:var(--gold);font-weight:800;text-transform:uppercase;margin-bottom:.15rem;letter-spacing:.5px">Achievement Unlocked!</div>
+    <div id="toast-text" style="font-weight:700;color:var(--txt);font-size:.92rem">Badge Name</div>
+  </div>
+</div>
+<!-- SCREEN 1: SPLASH -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-logo">English Life Sim</div>
+  <div class="splash-sub">"Live the conversation. Learn the language."</div>
+  <div class="splash-version">✨ v2.0 — Enhanced Edition</div>
+  <div class="splash-emoji">💼 ☕ ✈️ 🏥 🎓 🛒</div>
+  <div class="splash-btns">
+    <button class="btn btn-primary" onclick="initGame('new')">🚀 New Game</button>
+    <button class="btn" id="btn-continue" onclick="initGame('continue')">▶ Continue</button>
+    <button class="btn btn-ghost" onclick="showScreen('screen-dev')">👤 Developer Info</button>
+  </div>
+  <div class="splash-footer">
+    <a href="#" onclick="showScreen('screen-dev');return false;">© 2025 Muhammad Fathan Ihsan · NIM 2505181086</a>
+  </div>
+</div>
+
+<!-- SCREEN 2: SETUP -->
+<div id="screen-setup" class="screen">
+  <div class="setup-box">
+    <h2>Welcome! 👋</h2>
+    <span class="setup-step-hint">Quick setup · Takes 30 seconds</span>
+    <label class="form-label">Your Name</label>
+    <input type="text" id="setup-name" placeholder="Enter your name (max 20 chars)" maxlength="20">
+    <label class="form-label">Choose Your Avatar</label>
+    <div class="avatar-grid" id="setup-avatars">
+      <div class="avatar-card selected" onclick="selectAvatar(this,'🧑‍💻')">🧑‍💻</div>
+      <div class="avatar-card" onclick="selectAvatar(this,'👩‍🎓')">👩‍🎓</div>
+      <div class="avatar-card" onclick="selectAvatar(this,'🧑‍🔬')">🧑‍🔬</div>
+      <div class="avatar-card" onclick="selectAvatar(this,'👩‍💼')">👩‍💼</div>
+      <div class="avatar-card" onclick="selectAvatar(this,'🧑‍🎨')">🧑‍🎨</div>
+      <div class="avatar-card" onclick="selectAvatar(this,'👩‍🚀')">👩‍🚀</div>
+      <div class="avatar-card" onclick="selectAvatar(this,'🧑‍🏫')">🧑‍🏫</div>
+      <div class="avatar-card" onclick="selectAvatar(this,'🦸')">🦸</div>
+    </div>
+    <button class="btn btn-primary" onclick="completeSetup()">Start Your Journey →</button>
+    <button class="btn btn-ghost" style="margin-top:.7rem" onclick="showScreen('screen-splash')">← Back</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: HUB -->
+<div id="screen-hub" class="screen">
+  <div class="hub-header">
+    <div class="player-info">
+      <div class="player-avatar" id="hub-avatar">🧑‍💻</div>
+      <div>
+        <div class="player-name" id="hub-name">Player</div>
+        <span class="level-badge" id="hub-level">Level 1</span>
+      </div>
+    </div>
+    <div class="exp-container">
+      <div class="exp-labels"><span style="font-weight:700">EXP Progress</span><span id="hub-exp-text">0 / 500</span></div>
+      <div class="exp-bar"><div class="exp-fill" id="hub-exp-fill"></div></div>
+    </div>
+    <div class="hub-nav-btns">
+      <button class="btn btn-ghost" onclick="showScreen('screen-stats');renderStats()">📊 Stats</button>
+      <button class="btn btn-ghost" onclick="showScreen('screen-vocab');renderVocabLog()">📚 Dictionary</button>
+      <button class="btn btn-accent" onclick="showScreen('screen-achievements');renderAchievements()">🏆 Badges</button>
+    </div>
+  </div>
+  <div id="quiz-banner" class="quiz-banner hidden">
+    <div>
+      <h3 style="margin-bottom:.3rem;font-family:var(--font)">🧠 Flash Quiz Available!</h3>
+      <p style="margin:0;font-size:.88rem">Review your vocabulary and earn bonus EXP!</p>
+    </div>
+    <button class="btn btn-primary" style="width:auto" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+  <div class="world-map-header">
+    <h2 style="font-family:var(--font);font-size:1.5rem">🗺️ World Map</h2>
+    <span style="font-size:.82rem;color:var(--txt3)">6 scenarios · Complete all to master English!</span>
+  </div>
+  <div class="scenario-path" id="hub-scenarios"></div>
+</div>
+
+<!-- SCREEN 4: INTRO -->
+<div id="screen-intro" class="screen">
+  <div class="intro-emoji" id="intro-emoji">☕</div>
+  <h1 class="intro-title" id="intro-title">Scenario</h1>
+  <p class="intro-setting" id="intro-setting"></p>
+  <div class="focus-box">
+    <h4>🎯 Learning Focus</h4>
+    <ul id="intro-focus"></ul>
+  </div>
+  <h4 style="align-self:flex-start;color:var(--txt3);margin-bottom:.9rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.8px">Quick Vocabulary Preview</h4>
+  <div class="vocab-preview-grid" id="intro-vocab"></div>
+  <button class="btn btn-primary" style="font-size:1rem;padding:1.05rem" onclick="startDialogue()">Start Conversation →</button>
+  <button class="btn btn-ghost" style="margin-top:.7rem" onclick="showScreen('screen-hub')">← Back to Map</button>
+</div>
+
+<!-- SCREEN 5: GAME -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div>
+      <span class="game-title" id="game-scenario-name">Scenario</span>
+      <span class="game-progress-pill" id="game-progress">Step 1 of 8</span>
+    </div>
+    <div class="game-exp-counter">⭐ <span id="game-session-exp">0</span> EXP</div>
+  </div>
+  <div class="npc-area">
+    <div class="npc-avatar-wrap" id="game-npc-wrap"><span id="game-npc-avatar">👩‍🍳</span></div>
+    <div class="npc-name-tag" id="game-npc-name">NPC · Role</div>
+    <div class="speech-bubble">
+      <span id="game-npc-dialogue"></span><span class="tw-cursor" id="tw-cursor"></span>
+    </div>
+    <div class="context-tag" id="game-context-tag">📍 Context</div>
+  </div>
+  <div class="choice-area">
+    <p class="choice-label">How do you respond?</p>
+    <div id="game-choices-container" style="display:flex;flex-direction:column;gap:.7rem"></div>
+  </div>
+  <div class="feedback-overlay" id="game-feedback">
+    <div class="fb-header">
+      <div class="fb-badge" id="fb-badge">✅ PERFECT</div>
+      <div class="fb-exp" id="fb-exp">+15 EXP</div>
+    </div>
+    <div class="fb-section">
+      <h4>Why?</h4>
+      <p id="fb-why" style="color:var(--txt);font-size:1rem;margin:0;line-height:1.6"></p>
+    </div>
+    <div class="fb-section better" id="fb-better-section">
+      <h4>A better way to say it:</h4>
+      <p id="fb-better" style="color:var(--accent);font-weight:700;font-size:1.05rem;margin:0"></p>
+    </div>
+    <div class="fb-section grammar">
+      <h4>Grammar Note:</h4>
+      <div class="fb-grammar" id="fb-grammar"></div>
+    </div>
+    <div class="fb-section vocab-sec" id="fb-vocab-section">
+      <h4>New Vocabulary:</h4>
+      <div id="fb-vocab" style="background:var(--bg2);padding:.9rem;border-radius:8px;font-size:1rem"></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:auto;padding:1rem;font-size:.95rem" onclick="nextStep()">Continue →</button>
+  </div>
+</div>
+
+<!-- SCREEN 6: COMPLETE -->
+<div id="screen-complete" class="screen">
+  <div id="confetti-container"></div>
+  <h1 style="color:var(--accent);font-family:var(--font);font-size:2.6rem;margin-bottom:.4rem">Scenario Complete! 🎉</h1>
+  <p style="font-size:1rem">Great job practicing real-world English!</p>
+  <div class="score-ring">
+    <span class="score-pct" id="complete-score">100%</span>
+    <div style="font-size:.85rem;color:var(--txt2);margin-top:.3rem" id="complete-badge">🏆 Native Speaker</div>
+  </div>
+  <div class="complete-stats">
+    <div class="stat-box"><div class="stat-val" id="complete-exp" style="color:var(--primary)">+0</div><div class="stat-lbl">EXP Earned</div></div>
+    <div class="stat-box"><div class="stat-val" id="complete-vocab" style="color:var(--gold)">0</div><div class="stat-lbl">New Words</div></div>
+    <div class="stat-box"><div class="stat-val" id="complete-perfect" style="color:var(--accent)">0/8</div><div class="stat-lbl">Perfect Answers</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:.9rem;width:100%;max-width:360px">
+    <button class="btn btn-primary" onclick="showScreen('screen-hub');renderWorldMap()">🗺️ Back to Map</button>
+    <button class="btn btn-ghost" onclick="replayScenario()">🔄 Replay Scenario</button>
+    <button class="btn btn-ghost" onclick="showScreen('screen-vocab');renderVocabLog()">📚 View Dictionary</button>
+  </div>
+</div>
+
+<!-- SCREEN 7: DICTIONARY -->
+<div id="screen-vocab" class="screen">
+  <div class="log-header">
+    <h2>📚 Personal Dictionary</h2>
+    <button class="btn btn-ghost" style="width:auto;padding:.6rem 1.2rem" onclick="showScreen('screen-hub')">← Back</button>
+  </div>
+  <p style="color:var(--accent);font-weight:700;font-size:1rem;margin-bottom:1.2rem" id="vocab-count">You have learned 0 words!</p>
+  <div class="controls-row">
+    <input type="text" id="vocab-search" placeholder="Search words or meanings..." onkeyup="renderVocabLog()">
+    <select id="vocab-filter" onchange="renderVocabLog()">
+      <option value="all">All Scenarios</option>
+      <option value="cafe">☕ Café & Shop</option>
+      <option value="interview">💼 Job Interview</option>
+      <option value="airport">✈️ Airport</option>
+      <option value="doctor">🏥 Doctor Visit</option>
+      <option value="campus">🎓 Campus Life</option>
+      <option value="supermarket">🛒 Supermarket</option>
+    </select>
+  </div>
+  <div class="grid-list" id="vocab-list-container"></div>
+</div>
+
+<!-- SCREEN 8: ACHIEVEMENTS -->
+<div id="screen-achievements" class="screen">
+  <div class="log-header">
+    <h2>🏆 Badges & Achievements</h2>
+    <button class="btn btn-ghost" style="width:auto;padding:.6rem 1.2rem" onclick="showScreen('screen-hub')">← Back</button>
+  </div>
+  <p style="color:var(--txt2);margin-bottom:1.8rem">Unlock all <span id="ach-count-label">10</span> badges to prove your mastery!</p>
+  <div class="grid-list" id="ach-list-container"></div>
+</div>
+
+<!-- SCREEN 9: FLASH QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="log-header" style="margin-bottom:.8rem">
+    <h2>🧠 Flash Quiz</h2>
+    <button class="btn btn-ghost" style="width:auto;padding:.5rem .9rem" onclick="endQuiz()">Exit</button>
+  </div>
+  <div style="text-align:center;margin-bottom:.4rem;color:var(--accent);font-weight:700;font-size:.95rem">
+    Score: <span id="quiz-score">0</span> / <span id="quiz-total">0</span> &nbsp;·&nbsp; +<span id="quiz-exp">0</span> EXP
+  </div>
+  <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="quiz-prog-fill" style="width:0%"></div></div>
+  <div class="quiz-card">
+    <div class="quiz-q-type">What does this word mean?</div>
+    <div class="quiz-word" id="quiz-word">Word</div>
+    <div class="quiz-options" id="quiz-options"></div>
+  </div>
+</div>
+
+<!-- SCREEN 10: STATS -->
+<div id="screen-stats" class="screen">
+  <div class="log-header">
+    <h2>📊 Your Stats</h2>
+    <button class="btn btn-ghost" style="width:auto;padding:.6rem 1.2rem" onclick="showScreen('screen-hub')">← Back</button>
+  </div>
+  <div class="stats-grid" id="stats-grid"></div>
+  <h3 style="font-family:var(--font);margin-bottom:1rem;font-size:1.2rem">Scenario Performance</h3>
+  <div class="grid-list" id="perf-list"></div>
+</div>
+
+<!-- SCREEN 11: DEVELOPER -->
+<div id="screen-dev" class="screen">
+  <div class="dev-card">
+    <div class="dev-avatar">👨‍💻</div>
+    <div class="version-pill"><span class="version-dot"></span>English Life Sim v2.0 — Enhanced Edition</div>
+    <div class="dev-name">Muhammad Fathan Ihsan</div>
+    <div class="dev-nim">NIM: 2505181086</div>
+    <div class="dev-tags">
+      <span class="dev-tag">🎓 Informatics</span>
+      <span class="dev-tag">💻 Frontend Developer</span>
+      <span class="dev-tag">🌐 English Learning</span>
+      <span class="dev-tag">🎮 EdTech Game</span>
+    </div>
+    <div class="dev-about">
+      English Life Sim is an interactive educational game designed to help learners practice real-world English through immersive dialogue scenarios. Each situation mirrors everyday life — from ordering coffee to acing a job interview — with instant grammar feedback and vocabulary building.
+    </div>
+    <div class="dev-divider"></div>
+    <div class="dev-credits">
+      <div class="dev-credit"><div class="dc-val">6</div><div class="dc-lbl">Scenarios</div></div>
+      <div class="dev-credit"><div class="dc-val">48</div><div class="dc-lbl">Dialogues</div></div>
+      <div class="dev-credit"><div class="dc-val">100+</div><div class="dc-lbl">Vocab Words</div></div>
+      <div class="dev-credit"><div class="dc-val">10</div><div class="dc-lbl">Achievements</div></div>
+    </div>
+    <div class="dev-divider"></div>
+    <div style="font-size:.75rem;color:var(--txt3);margin-bottom:1.5rem">Built with HTML · CSS · Vanilla JavaScript · No external dependencies · 100% offline capable</div>
+    <button class="btn btn-primary" onclick="showScreen('screen-splash')">← Back to Home</button>
+  </div>
+</div>
+<script>
+// ═══════════════════════════════════════
+// SCENARIO DATA
+// ═══════════════════════════════════════
+const SCENARIOS={
+ cafe:{id:"cafe",name:"Café & Shop",emoji:"☕",difficulty:"BEGINNER",color:"#FF6B9D",
+  npc:{name:"Sarah",role:"Barista",avatar:"👩‍🍳"},
+  setting:"A cozy café near campus. You need caffeine before a long study session.",
+  learningFocus:["Polite request sentences","Size & quantity vocabulary","Asking for alternatives"],
+  quickVocab:[{word:"medium",meaning:"middle size"},{word:"dairy-free",meaning:"without cow's milk"},{word:"to go",meaning:"takeaway / take out"},{word:"recommend",meaning:"to suggest something"}],
+  steps:[
+   {id:1,npc:"Hi there! Welcome to Bean & Brew. What can I get for you today?",choices:[
+    {text:"I want coffee.",quality:"acceptable",exp:5,feedback:{why:"Grammatically fine but sounds blunt in a service setting.",better:"I'd like a coffee, please.",grammarNote:"Use 'I'd like' (= I would like) for more polite requests.",vocabSpotlight:[{word:"I'd like",meaning:"polite form of 'I want'"}]}},
+    {text:"I'd like a medium latte, please.",quality:"perfect",exp:15,feedback:{why:"Perfect! Polite form, specific size, and 'please' — a complete, natural order.",better:null,grammarNote:"Pattern: 'I'd like + (size) + (drink) + please.'",vocabSpotlight:[{word:"latte",meaning:"espresso with steamed milk"}]}},
+    {text:"Give me coffee.",quality:"incorrect",exp:0,feedback:{why:"Imperatives like 'Give me' sound rude in public settings.",better:"Could I have a coffee, please?",grammarNote:"Use modals ('Could I have...?') to soften requests.",vocabSpotlight:[{word:"Could I have",meaning:"may I have (polite)"}]}}
+   ]},
+   {id:2,npc:"Sure thing! Do you want that hot or iced?",choices:[
+    {text:"Make it cold.",quality:"acceptable",exp:5,feedback:{why:"Understandable but 'cold' isn't the standard barista term.",better:"Iced, please.",grammarNote:"Mirror the options given to avoid ambiguity.",vocabSpotlight:[{word:"iced",meaning:"served with ice"}]}},
+    {text:"Hot water.",quality:"incorrect",exp:0,feedback:{why:"Wrong context — you ordered coffee, not water.",better:"Hot, please.",grammarNote:"Answer with one of the two choices: 'Hot' or 'Iced'.",vocabSpotlight:[{word:"hot",meaning:"served warm"}]}},
+    {text:"Iced, please.",quality:"perfect",exp:15,feedback:{why:"Short, natural, polite — a perfect answer.",better:null,grammarNote:"Adding 'please' makes a short response more courteous.",vocabSpotlight:[{word:"iced",meaning:"served with ice"}]}}
+   ]},
+   {id:3,npc:"What kind of milk would you like?",choices:[
+    {text:"Do you have any dairy-free options?",quality:"perfect",exp:15,feedback:{why:"A very natural way to ask for alternatives.",better:null,grammarNote:"Pattern: 'Do you have any + (type) + options?'",vocabSpotlight:[{word:"dairy-free",meaning:"without cow's milk products"}]}},
+    {text:"No milk.",quality:"acceptable",exp:5,feedback:{why:"Clear but a little abrupt.",better:"I'd prefer it without milk, please.",grammarNote:"'Without' politely expresses the absence of something.",vocabSpotlight:[{word:"without",meaning:"not having something"}]}},
+    {text:"I am not cow.",quality:"incorrect",exp:0,feedback:{why:"This sentence is meaningless in English.",better:"Oat milk, please.",grammarNote:"Simply name the milk type: soy, oat, or almond milk.",vocabSpotlight:[{word:"option",meaning:"a choice or alternative"}]}}
+   ]},
+   {id:4,npc:"We have oat milk and almond milk. Oat milk is really popular right now.",choices:[
+    {text:"I follow your popular.",quality:"incorrect",exp:0,feedback:{why:"A literal translation that doesn't work in English.",better:"I'll go with your recommendation.",grammarNote:"Use 'I'll have' or 'I'll go with' when making a choice.",vocabSpotlight:[{word:"recommendation",meaning:"a suggestion for something good"}]}},
+    {text:"Okay, oat milk sounds good.",quality:"perfect",exp:15,feedback:{why:"Natural and friendly when accepting a suggestion.",better:null,grammarNote:"'Sounds good' means you agree or like the idea.",vocabSpotlight:[{word:"sounds good",meaning:"that's okay / I like it"}]}},
+    {text:"Give me oat.",quality:"acceptable",exp:5,feedback:{why:"Understood, but too abrupt.",better:"I'll have the oat milk, thanks.",grammarNote:"Add 'please' or 'thanks' to soften the request.",vocabSpotlight:[{word:"oat milk",meaning:"milk made from oats"}]}}
+   ]},
+   {id:5,npc:"Great choice! Anything to eat? A pastry, perhaps?",choices:[
+    {text:"Just the drink, thanks.",quality:"perfect",exp:15,feedback:{why:"Polite, concise, and very natural.",better:null,grammarNote:"'Just + noun' = only this. E.g. 'Just the coffee.'",vocabSpotlight:[{word:"pastry",meaning:"a sweet baked good"}]}},
+    {text:"No.",quality:"acceptable",exp:5,feedback:{why:"Too blunt and flat.",better:"No, thank you. Just the coffee.",grammarNote:"Always add 'thank you' when declining an offer.",vocabSpotlight:[{word:"decline",meaning:"to politely refuse"}]}},
+    {text:"I not hungry.",quality:"incorrect",exp:0,feedback:{why:"Missing the verb 'am' — 'I not hungry' is incorrect.",better:"I'm not hungry, thanks.",grammarNote:"Pattern: Subject + to be + not + adjective → 'I'm not hungry.'",vocabSpotlight:[{word:"hungry",meaning:"feeling the need to eat"}]}}
+   ]},
+   {id:6,npc:"Alright. For here or to go?",choices:[
+    {text:"Take away.",quality:"acceptable",exp:5,feedback:{why:"Common in UK/Australia, but 'to go' is the US standard.",better:"To go, please.",grammarNote:"Use the phrasing the barista used to avoid confusion.",vocabSpotlight:[{word:"take away",meaning:"takeaway (British/Australian term)"}]}},
+    {text:"I go home.",quality:"incorrect",exp:0,feedback:{why:"This answers a different question entirely.",better:"To go, please.",grammarNote:"'For here' = drink here. 'To go' = take out. Both are fixed phrases.",vocabSpotlight:[{word:"to go",meaning:"takeaway (American term)"}]}},
+    {text:"To go, please.",quality:"perfect",exp:15,feedback:{why:"Precise and polite — the ideal answer.",better:null,grammarNote:"'For here' = on premises. 'To go' = take out.",vocabSpotlight:[{word:"for here",meaning:"to consume on the premises"}]}}
+   ]},
+   {id:7,npc:"That comes to $4.50. You can tap your card on the screen.",choices:[
+    {text:"Here is my money.",quality:"acceptable",exp:5,feedback:{why:"Correct but stiff and overly formal.",better:"Here you go.",grammarNote:"'Here you go' is natural when handing something to someone.",vocabSpotlight:[{word:"tap",meaning:"to touch a card to a payment terminal"}]}},
+    {text:"Here you go.",quality:"perfect",exp:15,feedback:{why:"Perfectly natural when handing over a card or cash.",better:null,grammarNote:"'Here you go' / 'There you go' are common idioms when giving something.",vocabSpotlight:[{word:"here you go",meaning:"said when handing something over"}]}},
+    {text:"I pay you.",quality:"incorrect",exp:0,feedback:{why:"Sounds like a literal translation — very unnatural.",better:"Here you go.",grammarNote:"Avoid translating idioms word-for-word from your native language.",vocabSpotlight:[{word:"payment",meaning:"the act of paying"}]}}
+   ]},
+   {id:8,npc:"Payment received! Your coffee will be ready at the counter. Have a great day!",choices:[
+    {text:"You too, thanks!",quality:"perfect",exp:15,feedback:{why:"Warm and natural — a perfect farewell.",better:null,grammarNote:"'You too' is short for 'I hope you have a great day too.'",vocabSpotlight:[{word:"counter",meaning:"the pickup area for orders"}]}},
+    {text:"Yes, goodbye.",quality:"acceptable",exp:5,feedback:{why:"Stiff — 'Yes' is unnecessary here.",better:"Thanks, bye!",grammarNote:"When responding to a farewell, simply return the warmth.",vocabSpotlight:[{word:"farewell",meaning:"a parting expression"}]}},
+    {text:"I have a good day.",quality:"incorrect",exp:0,feedback:{why:"This describes your day rather than responding to the barista's wish.",better:"Thanks, you too!",grammarNote:"To return good wishes: 'You too!' or 'Same to you!'",vocabSpotlight:[{word:"received",meaning:"successfully obtained"}]}}
+   ]}
+  ]
+ },
+ interview:{id:"interview",name:"Job Interview",emoji:"💼",difficulty:"INTERMEDIATE",color:"#7C6FFF",
+  npc:{name:"Mr. Davis",role:"Tech Lead",avatar:"👨‍💼"},
+  setting:"You're applying for a Junior Frontend Developer role at a growing tech startup.",
+  learningFocus:["Professional self-introduction","Describing skills confidently","Formal English in a work context"],
+  quickVocab:[{word:"experience",meaning:"knowledge gained over time"},{word:"strengths",meaning:"skills you excel at"},{word:"opportunity",meaning:"a favorable chance"},{word:"collaborate",meaning:"to work jointly with others"}],
+  steps:[
+   {id:1,npc:"Good morning! Please take a seat. Could you start by telling me about yourself?",choices:[
+    {text:"I am a student and I like coding HTML.",quality:"acceptable",exp:5,feedback:{why:"Correct but too simple for a professional interview.",better:"I'm a final-year student with a passion for web development.",grammarNote:"Use more specific and professional vocabulary in interviews.",vocabSpotlight:[{word:"passion",meaning:"a strong enthusiasm or interest"}]}},
+    {text:"I'm a final-year Informatics student with a strong interest in frontend development.",quality:"perfect",exp:15,feedback:{why:"Professional, specific, and directly relevant to the role.",better:null,grammarNote:"Adjective + noun combos like 'strong interest' sound formal and confident.",vocabSpotlight:[{word:"strong interest",meaning:"a deep enthusiasm for something"}]}},
+    {text:"My name is [Name] and I sleep late.",quality:"incorrect",exp:0,feedback:{why:"Completely unprofessional and irrelevant.",better:"I'm a Computer Science graduate with experience in web development.",grammarNote:"Focus on education and skills relevant to the position.",vocabSpotlight:[{word:"background",meaning:"your education and experience history"}]}}
+   ]},
+   {id:2,npc:"What technologies are you most comfortable with?",choices:[
+    {text:"I'm proficient in HTML, CSS, JavaScript, and currently learning React.",quality:"perfect",exp:15,feedback:{why:"Uses the right industry terms and shows enthusiasm for learning.",better:null,grammarNote:"'Proficient in' = skilled at. Always followed by a noun.",vocabSpotlight:[{word:"proficient",meaning:"skilled and competent"}]}},
+    {text:"I can do Javascript.",quality:"acceptable",exp:5,feedback:{why:"Understandable but 'can do' is too casual for an interview.",better:"I have hands-on experience with JavaScript.",grammarNote:"Replace 'can do' with 'have experience with' or 'am proficient in'.",vocabSpotlight:[{word:"hands-on",meaning:"practical, direct experience"}]}},
+    {text:"All of them.",quality:"incorrect",exp:0,feedback:{why:"Vague and arrogant — gives the interviewer nothing useful.",better:"List specific technologies with your proficiency level.",grammarNote:"Concrete examples make your answer credible.",vocabSpotlight:[{word:"specific",meaning:"clearly defined and particular"}]}}
+   ]},
+   {id:3,npc:"Tell me about a time you collaborated on a team project.",choices:[
+    {text:"I hate group work.",quality:"incorrect",exp:0,feedback:{why:"A major red flag for any team-oriented company.",better:"I worked on a team project where I contributed to the frontend.",grammarNote:"Always show a positive attitude toward teamwork.",vocabSpotlight:[{word:"collaborate",meaning:"to work jointly with others"}]}},
+    {text:"I worked with three teammates to build a web app for a campus event.",quality:"perfect",exp:15,feedback:{why:"Specific number, context, and concrete result — excellent answer.",better:null,grammarNote:"Use Simple Past ('worked', 'built') for completed experiences.",vocabSpotlight:[{word:"teammates",meaning:"members of your team"}]}},
+    {text:"I do group project in campus.",quality:"acceptable",exp:5,feedback:{why:"Relevant but incorrect tense and preposition.",better:"I did a group project at my university.",grammarNote:"Simple Past ('did') for completed events. 'At campus' → 'at my university'.",vocabSpotlight:[{word:"team project",meaning:"a project done as a group"}]}}
+   ]},
+   {id:4,npc:"Why do you want to work at our company specifically?",choices:[
+    {text:"I admire your recent projects and I'd love to contribute to the team.",quality:"perfect",exp:15,feedback:{why:"Shows research and genuine motivation — impressive.",better:null,grammarNote:"'I'd love to' is more enthusiastic than 'I want to'.",vocabSpotlight:[{word:"contribute",meaning:"to give or add value"}]}},
+    {text:"I need a job.",quality:"incorrect",exp:0,feedback:{why:"Transactional — shows no real interest in the company.",better:"I'm drawn to your company's vision and innovative culture.",grammarNote:"Focus on company values, not personal needs.",vocabSpotlight:[{word:"vision",meaning:"a clear idea of future direction"}]}},
+    {text:"Because your company is big.",quality:"acceptable",exp:5,feedback:{why:"Relevant but vague and not compelling.",better:"I'm impressed by how quickly your company has grown.",grammarNote:"'Impressed by' = admiration for something specific.",vocabSpotlight:[{word:"impressed",meaning:"feeling admiration"}]}}
+   ]},
+   {id:5,npc:"What would you say is your greatest weakness?",choices:[
+    {text:"I work too hard.",quality:"incorrect",exp:0,feedback:{why:"This cliché signals you're avoiding the question.",better:"I sometimes struggle with time management, but I've started using task-tracking tools.",grammarNote:"Best: real weakness + how you're improving.",vocabSpotlight:[{word:"weakness",meaning:"an area for improvement"}]}},
+    {text:"I tend to over-debug, but I now use timeboxing to manage it.",quality:"perfect",exp:15,feedback:{why:"Honest about a real issue + concrete solution already applied.",better:null,grammarNote:"'I tend to' = I have an inclination to do something.",vocabSpotlight:[{word:"timeboxing",meaning:"limiting time allocated to each task"}]}},
+    {text:"My public speaking is not good.",quality:"acceptable",exp:5,feedback:{why:"Honest, but no improvement plan mentioned.",better:"I get nervous speaking in public, but I've been joining workshops.",grammarNote:"Always add a concrete improvement step after naming a weakness.",vocabSpotlight:[{word:"public speaking",meaning:"speaking in front of an audience"}]}}
+   ]},
+   {id:6,npc:"How do you handle constructive criticism?",choices:[
+    {text:"I really appreciate it — it helps me grow and improve.",quality:"perfect",exp:15,feedback:{why:"Positive, professional, and shows maturity.",better:null,grammarNote:"'Appreciate' = to value. Pattern: 'I appreciate + noun/gerund'.",vocabSpotlight:[{word:"constructive criticism",meaning:"helpful feedback meant to improve"}]}},
+    {text:"I accept it.",quality:"acceptable",exp:5,feedback:{why:"Right attitude but too brief.",better:"I accept it and use it as a guide to improve.",grammarNote:"Expand: what do you do after receiving criticism?",vocabSpotlight:[{word:"accept",meaning:"to receive or agree to something"}]}},
+    {text:"I get angry.",quality:"incorrect",exp:0,feedback:{why:"Highly unprofessional — would likely end your chances immediately.",better:"I take a moment to reflect, then use it to improve.",grammarNote:"Demonstrate emotional control and openness.",vocabSpotlight:[{word:"reflect",meaning:"to think carefully about something"}]}}
+   ]},
+   {id:7,npc:"Where do you see yourself in five years?",choices:[
+    {text:"I see myself as a Senior Developer, hopefully leading a small team.",quality:"perfect",exp:15,feedback:{why:"Clear ambition, realistic scope — a great answer.",better:null,grammarNote:"'I see myself as + role' is standard for career questions.",vocabSpotlight:[{word:"senior",meaning:"higher-ranking or more experienced"}]}},
+    {text:"I don't know.",quality:"incorrect",exp:0,feedback:{why:"Signals a lack of goals and motivation.",better:"I hope to grow into a senior role with deeper technical expertise.",grammarNote:"Always show some concrete career direction.",vocabSpotlight:[{word:"ambition",meaning:"a desire to achieve something"}]}},
+    {text:"Still working here, hopefully.",quality:"acceptable",exp:5,feedback:{why:"Shows loyalty but no growth plan.",better:"I'd love to still be here, taking on greater responsibilities.",grammarNote:"'Take on responsibilities' = accept more duties.",vocabSpotlight:[{word:"responsibilities",meaning:"duties or obligations"}]}}
+   ]},
+   {id:8,npc:"We're almost done. Do you have any questions for me?",choices:[
+    {text:"No, I have no questions.",quality:"acceptable",exp:5,feedback:{why:"Misses a great chance to show curiosity and enthusiasm.",better:"What does the day-to-day work look like for this role?",grammarNote:"Asking a good question shows genuine interest.",vocabSpotlight:[{word:"opportunity",meaning:"a favorable moment or chance"}]}},
+    {text:"How much is the salary?",quality:"incorrect",exp:0,feedback:{why:"Asking about salary in the first interview is premature and unprofessional.",better:"Could you tell me more about the team I'd be working with?",grammarNote:"Ask about role, team, and culture before discussing compensation.",vocabSpotlight:[{word:"compensation",meaning:"salary and benefits"}]}},
+    {text:"Could you tell me about the day-to-day responsibilities?",quality:"perfect",exp:15,feedback:{why:"Smart, professional, and shows you're invested in the role.",better:null,grammarNote:"'Could you tell me about...' is a polite indirect question.",vocabSpotlight:[{word:"day-to-day",meaning:"everyday / routine activities"}]}}
+   ]}
+  ]
+ },
+ airport:{id:"airport",name:"Airport Check-In",emoji:"✈️",difficulty:"INTERMEDIATE",color:"#FFD166",
+  npc:{name:"Officer Kim",role:"Immigration Officer",avatar:"👮"},
+  setting:"You've landed at an international airport and must go through immigration control.",
+  learningFocus:["Formal document-related language","Answering official questions","Travel & immigration vocabulary"],
+  quickVocab:[{word:"purpose",meaning:"reason for something"},{word:"declaration",meaning:"official statement"},{word:"itinerary",meaning:"travel plan/schedule"},{word:"duration",meaning:"length of time"}],
+  steps:[
+   {id:1,npc:"Good afternoon. Passport, please.",choices:[
+    {text:"Here you go, officer.",quality:"perfect",exp:15,feedback:{why:"Natural, polite, and respectful.",better:null,grammarNote:"Always address immigration officers as 'officer' or 'sir/ma'am'.",vocabSpotlight:[{word:"officer",meaning:"a person in an official position"}]}},
+    {text:"Take it.",quality:"incorrect",exp:0,feedback:{why:"Rude and disrespectful — could cause serious problems.",better:"Here you go, officer.",grammarNote:"Always be polite and respectful to immigration officials.",vocabSpotlight:[{word:"respectful",meaning:"showing respect and consideration"}]}},
+    {text:"I have passport.",quality:"acceptable",exp:5,feedback:{why:"Understandable but missing the article and sounds unnatural.",better:"Here is my passport.",grammarNote:"Use articles correctly: 'a passport' or 'my passport'.",vocabSpotlight:[{word:"passport",meaning:"official travel document"}]}}
+   ]},
+   {id:2,npc:"What is the purpose of your visit?",choices:[
+    {text:"I'm here for tourism — sightseeing and relaxation.",quality:"perfect",exp:15,feedback:{why:"Clear, complete, and natural.",better:null,grammarNote:"'I'm here for + noun/gerund' is the standard pattern.",vocabSpotlight:[{word:"tourism",meaning:"traveling for pleasure"}]}},
+    {text:"Holiday.",quality:"acceptable",exp:5,feedback:{why:"Correct but very brief. A full sentence is better with officials.",better:"I'm here on holiday.",grammarNote:"Full sentences show confidence and clarity.",vocabSpotlight:[{word:"holiday",meaning:"a vacation or leisure trip"}]}},
+    {text:"I don't know.",quality:"incorrect",exp:0,feedback:{why:"Never say this to an immigration officer — it raises serious suspicion.",better:"I'm visiting as a tourist.",grammarNote:"Always know and clearly state your travel purpose.",vocabSpotlight:[{word:"purpose",meaning:"the reason for doing something"}]}}
+   ]},
+   {id:3,npc:"How long will you be staying?",choices:[
+    {text:"For two weeks.",quality:"acceptable",exp:5,feedback:{why:"Correct, but adding specifics makes it more professional.",better:"I'll be staying for two weeks, from the 1st to the 15th.",grammarNote:"'I'll be staying for + duration' is the natural pattern.",vocabSpotlight:[{word:"duration",meaning:"the length of a period of time"}]}},
+    {text:"I will stay here two weeks.",quality:"incorrect",exp:0,feedback:{why:"Missing the preposition 'for' — grammatically incorrect.",better:"I'll be staying for two weeks.",grammarNote:"'Stay for + time period' — 'for' is required with durations.",vocabSpotlight:[{word:"stay",meaning:"to remain somewhere for a period"}]}},
+    {text:"I'll be staying for fourteen days.",quality:"perfect",exp:15,feedback:{why:"Precise and professional.",better:null,grammarNote:"'I'll be staying' (Future Continuous) sounds natural here.",vocabSpotlight:[{word:"duration",meaning:"the length of a period of time"}]}}
+   ]},
+   {id:4,npc:"Do you have anything to declare?",choices:[
+    {text:"No, nothing to declare.",quality:"perfect",exp:15,feedback:{why:"The standard and accepted phrasing worldwide.",better:null,grammarNote:"'Nothing to declare' is a fixed phrase used at customs globally.",vocabSpotlight:[{word:"declare",meaning:"to officially state something to authorities"}]}},
+    {text:"I bring clothes only.",quality:"acceptable",exp:5,feedback:{why:"Clear meaning but grammatically incorrect.",better:"I only have clothing and personal items.",grammarNote:"'I bring' → 'I have'. Use present tense for current possessions.",vocabSpotlight:[{word:"declaration",meaning:"an official statement to authorities"}]}},
+    {text:"Yes, I have money.",quality:"incorrect",exp:0,feedback:{why:"Declaring money may trigger additional questioning unless it exceeds legal limits.",better:"No, nothing to declare.",grammarNote:"Only declare items above legal limits or prohibited goods.",vocabSpotlight:[{word:"customs",meaning:"the checkpoint for goods entering a country"}]}}
+   ]},
+   {id:5,npc:"Where will you be staying?",choices:[
+    {text:"I'll be at the Grand Hotel downtown.",quality:"perfect",exp:15,feedback:{why:"Specific and natural.",better:null,grammarNote:"'I'll be at + location' sounds confident and natural.",vocabSpotlight:[{word:"accommodation",meaning:"a place to stay, e.g. hotel"}]}},
+    {text:"Hotel.",quality:"acceptable",exp:5,feedback:{why:"Too brief for an official context.",better:"I'll be staying at a hotel in the city center.",grammarNote:"Provide more detail when answering official questions.",vocabSpotlight:[{word:"hotel",meaning:"a commercial lodging establishment"}]}},
+    {text:"My friend house.",quality:"incorrect",exp:0,feedback:{why:"Grammatically incorrect — possessive apostrophe is missing.",better:"I'll be staying at my friend's house.",grammarNote:"Possessive: 'friend's house', not 'friend house'.",vocabSpotlight:[{word:"possessive",meaning:"showing ownership (friend's)"}]}}
+   ]},
+   {id:6,npc:"Do you have a return ticket?",choices:[
+    {text:"Yes, I'm flying back on the 15th.",quality:"perfect",exp:15,feedback:{why:"Clear, confident, and complete.",better:null,grammarNote:"'I'm flying back on + date' uses Present Continuous for planned future.",vocabSpotlight:[{word:"return ticket",meaning:"a ticket for going and coming back"}]}},
+    {text:"Yes.",quality:"acceptable",exp:5,feedback:{why:"Correct but too brief — the officer may ask a follow-up.",better:"Yes, I have a return flight on the 15th.",grammarNote:"Proactively sharing details speeds up the process.",vocabSpotlight:[{word:"itinerary",meaning:"a detailed travel plan"}]}},
+    {text:"No, I live here now.",quality:"incorrect",exp:0,feedback:{why:"Contradicts your tourist visa — a serious immigration red flag.",better:"Yes, I'm flying back on the 15th.",grammarNote:"Your answers must be consistent with your visa type.",vocabSpotlight:[{word:"visa",meaning:"an official permit to enter a country"}]}}
+   ]},
+   {id:7,npc:"Do you have sufficient funds for your stay?",choices:[
+    {text:"Yes, I have a credit card and some cash.",quality:"perfect",exp:15,feedback:{why:"Practical, credible, and complete.",better:null,grammarNote:"Listing specifics shows you're financially prepared.",vocabSpotlight:[{word:"funds",meaning:"money available for use"}]}},
+    {text:"I have money.",quality:"acceptable",exp:5,feedback:{why:"Correct but vague.",better:"Yes, I have sufficient funds for my stay.",grammarNote:"'Sufficient funds' is the formal term in travel contexts.",vocabSpotlight:[{word:"sufficient",meaning:"enough for a particular purpose"}]}},
+    {text:"No, my friend pays.",quality:"incorrect",exp:0,feedback:{why:"May raise concern about financial self-sufficiency.",better:"Yes, my trip is fully funded.",grammarNote:"Show financial independence or have a formal sponsor letter.",vocabSpotlight:[{word:"sponsor",meaning:"someone who financially supports another"}]}}
+   ]},
+   {id:8,npc:"Everything looks good. Welcome! Enjoy your stay.",choices:[
+    {text:"Thank you very much! I'm really looking forward to it.",quality:"perfect",exp:15,feedback:{why:"Warm, enthusiastic, and perfectly appropriate.",better:null,grammarNote:"'Looking forward to + noun/gerund' expresses positive anticipation.",vocabSpotlight:[{word:"looking forward to",meaning:"excited in anticipation of something"}]}},
+    {text:"Thank you.",quality:"acceptable",exp:5,feedback:{why:"Correct but a little flat.",better:"Thank you! I'm excited to be here.",grammarNote:"Adding a short enthusiastic phrase makes the interaction warmer.",vocabSpotlight:[{word:"enthusiasm",meaning:"excitement and eagerness"}]}},
+    {text:"Finally.",quality:"incorrect",exp:0,feedback:{why:"Sounds impatient and rude to the officer.",better:"Thank you very much, officer!",grammarNote:"Always maintain a courteous tone with officials.",vocabSpotlight:[{word:"courteous",meaning:"polite and respectful"}]}}
+   ]}
+  ]
+ },
+ doctor:{id:"doctor",name:"Doctor Visit",emoji:"🏥",difficulty:"BEGINNER",color:"#00E5C3",
+  npc:{name:"Dr. Patel",role:"General Practitioner",avatar:"👨‍⚕️"},
+  setting:"You're feeling unwell and visit a clinic to consult with a doctor.",
+  learningFocus:["Describing symptoms clearly","Medical vocabulary","Answering health-related questions"],
+  quickVocab:[{word:"symptom",meaning:"a sign of illness"},{word:"prescription",meaning:"a doctor's written order for medicine"},{word:"diagnosis",meaning:"identifying what illness you have"},{word:"chronic",meaning:"persisting for a long time"}],
+  steps:[
+   {id:1,npc:"Good morning! What seems to be the problem today?",choices:[
+    {text:"I have a headache and sore throat since two days.",quality:"acceptable",exp:5,feedback:{why:"Clear symptoms but 'since two days' is incorrect.",better:"I've had a headache and sore throat for two days.",grammarNote:"Use 'for' with a duration ('for two days'), not 'since'.",vocabSpotlight:[{word:"symptom",meaning:"a physical sign of illness"}]}},
+    {text:"I've been having a persistent headache and sore throat for two days.",quality:"perfect",exp:15,feedback:{why:"Clear, medically appropriate, and grammatically correct.",better:null,grammarNote:"'I've been having' (Present Perfect Continuous) shows an ongoing symptom.",vocabSpotlight:[{word:"persistent",meaning:"continuing to exist or occur"}]}},
+    {text:"I sick.",quality:"incorrect",exp:0,feedback:{why:"Missing the verb 'am' — grammatically wrong.",better:"I'm not feeling well.",grammarNote:"Pattern: Subject + to be + adjective → 'I am sick' or 'I'm sick'.",vocabSpotlight:[{word:"unwell",meaning:"not in good health"}]}}
+   ]},
+   {id:2,npc:"How long have you been feeling this way?",choices:[
+    {text:"Since yesterday morning.",quality:"acceptable",exp:5,feedback:{why:"Correct, but adding more detail helps.",better:"Since yesterday morning — about 36 hours now.",grammarNote:"'Since' is used with a specific point in time ('since yesterday').",vocabSpotlight:[{word:"since",meaning:"from a past point until now"}]}},
+    {text:"I've been feeling unwell for about two days now.",quality:"perfect",exp:15,feedback:{why:"Complete, precise, and natural.",better:null,grammarNote:"'For about + time' with Present Perfect Continuous is perfect here.",vocabSpotlight:[{word:"approximately",meaning:"close to a particular number or time"}]}},
+    {text:"Long time.",quality:"incorrect",exp:0,feedback:{why:"Vague — a doctor needs a specific timeframe.",better:"I've been feeling unwell for two days.",grammarNote:"Always specify a clear time duration when describing symptoms.",vocabSpotlight:[{word:"duration",meaning:"how long something lasts"}]}}
+   ]},
+   {id:3,npc:"Any other symptoms — fever, cough, or body aches?",choices:[
+    {text:"Yes, I also have a mild fever and occasional coughing.",quality:"perfect",exp:15,feedback:{why:"Specific and medically useful.",better:null,grammarNote:"'Mild fever' and 'occasional coughing' are standard medical terms.",vocabSpotlight:[{word:"mild",meaning:"not severe; moderate"}]}},
+    {text:"Yes, I little bit fever.",quality:"acceptable",exp:5,feedback:{why:"Understood but grammar is incorrect.",better:"Yes, I have a slight fever.",grammarNote:"'I have a slight/mild fever' is correct medical phrasing.",vocabSpotlight:[{word:"slight",meaning:"small in degree; not serious"}]}},
+    {text:"I don't know.",quality:"incorrect",exp:0,feedback:{why:"Unhelpful — always try to describe symptoms as clearly as possible.",better:"I think I might have a slight fever, but I'm not sure.",grammarNote:"Even uncertain symptoms should be reported to the doctor.",vocabSpotlight:[{word:"symptom",meaning:"a sign or indication of a condition"}]}}
+   ]},
+   {id:4,npc:"Are you currently taking any medications?",choices:[
+    {text:"No, I'm not taking any medications at the moment.",quality:"perfect",exp:15,feedback:{why:"Clear, complete, and uses 'at the moment' naturally.",better:null,grammarNote:"'At the moment' = currently / right now.",vocabSpotlight:[{word:"medication",meaning:"a medicine or drug taken for health"}]}},
+    {text:"No medicine.",quality:"acceptable",exp:5,feedback:{why:"Understood but too brief.",better:"No, I'm not on any medication currently.",grammarNote:"'On medication' is more formal than 'taking medicine' in medical contexts.",vocabSpotlight:[{word:"currently",meaning:"at the present time"}]}},
+    {text:"I eat vitamin sometimes.",quality:"incorrect",exp:0,feedback:{why:"'Eat' is wrong — we 'take' vitamins or medicine.",better:"I take vitamins occasionally.",grammarNote:"'Take' is the correct verb for medicines and supplements.",vocabSpotlight:[{word:"supplement",meaning:"an additional health product like vitamins"}]}}
+   ]},
+   {id:5,npc:"Do you have any known allergies?",choices:[
+    {text:"Yes, I'm allergic to penicillin.",quality:"perfect",exp:15,feedback:{why:"The correct medical phrasing — clear and precise.",better:null,grammarNote:"'I'm allergic to + substance' is standard.",vocabSpotlight:[{word:"allergic",meaning:"having an allergy to something"}]}},
+    {text:"No allergy.",quality:"acceptable",exp:5,feedback:{why:"Understood but needs an article and complete sentence.",better:"No, I have no known allergies.",grammarNote:"'No known allergies' is the standard medical phrase.",vocabSpotlight:[{word:"allergy",meaning:"a harmful immune reaction to a substance"}]}},
+    {text:"I don't like seafood.",quality:"incorrect",exp:0,feedback:{why:"A food preference is not an allergy unless it causes a physical reaction.",better:"No, I have no known allergies.",grammarNote:"'Allergy' means your immune system reacts harmfully, not just disliking a food.",vocabSpotlight:[{word:"reaction",meaning:"a response by the body to a substance"}]}}
+   ]},
+   {id:6,npc:"It looks like a mild viral infection. I'll prescribe rest and medication.",choices:[
+    {text:"Thank you, Doctor. How long will the recovery take?",quality:"perfect",exp:15,feedback:{why:"A natural and useful follow-up question.",better:null,grammarNote:"'How long will + subject + take?' is the correct pattern.",vocabSpotlight:[{word:"recovery",meaning:"the process of becoming healthy again"}]}},
+    {text:"Ok.",quality:"acceptable",exp:5,feedback:{why:"Too brief — ask clarifying questions when seeing a doctor.",better:"I understand. Is there anything I should avoid during recovery?",grammarNote:"Always ask follow-up questions to fully understand your diagnosis.",vocabSpotlight:[{word:"diagnosis",meaning:"the identification of a disease"}]}},
+    {text:"I not believe you.",quality:"incorrect",exp:0,feedback:{why:"Extremely rude and unproductive in a medical consultation.",better:"Could you explain the diagnosis in more detail?",grammarNote:"For clarification, ask politely: 'Could you explain...?'",vocabSpotlight:[{word:"clarification",meaning:"making something easier to understand"}]}}
+   ]},
+   {id:7,npc:"Plenty of rest, fluids, and this antibiotic. Come back if you don't improve in 3 days.",choices:[
+    {text:"Understood, Doctor. I'll make sure to follow your advice.",quality:"perfect",exp:15,feedback:{why:"Professional, polite, and shows you've understood.",better:null,grammarNote:"'I'll make sure to + verb' shows commitment.",vocabSpotlight:[{word:"advice",meaning:"guidance or recommendations"}]}},
+    {text:"Okay, I try.",quality:"acceptable",exp:5,feedback:{why:"Understood but 'I try' sounds uncertain.",better:"I'll do my best to follow your advice.",grammarNote:"'I'll try' (with will) sounds more committed than 'I try'.",vocabSpotlight:[{word:"antibiotic",meaning:"medicine that kills bacterial infections"}]}},
+    {text:"Rest is boring.",quality:"incorrect",exp:0,feedback:{why:"Inappropriate comment in a medical context.",better:"I'll make sure to get plenty of rest.",grammarNote:"In a medical context, always respond professionally.",vocabSpotlight:[{word:"recovery",meaning:"returning to good health"}]}}
+   ]},
+   {id:8,npc:"You should feel better soon. Take care and get well!",choices:[
+    {text:"Thank you so much, Doctor. I appreciate your help!",quality:"perfect",exp:15,feedback:{why:"Warm, grateful, and perfectly appropriate.",better:null,grammarNote:"'I appreciate your help' is a sincere and formal expression of gratitude.",vocabSpotlight:[{word:"appreciate",meaning:"to be grateful for something"}]}},
+    {text:"Thank you.",quality:"acceptable",exp:5,feedback:{why:"Correct but a bit flat.",better:"Thank you, Doctor. I appreciate it!",grammarNote:"Adding 'I appreciate it' makes your gratitude warmer.",vocabSpotlight:[{word:"gratitude",meaning:"the feeling of being thankful"}]}},
+    {text:"Bye.",quality:"incorrect",exp:0,feedback:{why:"Too abrupt when leaving a medical appointment.",better:"Thank you, Doctor. Goodbye!",grammarNote:"Always thank the doctor before leaving.",vocabSpotlight:[{word:"farewell",meaning:"a polite way of saying goodbye"}]}}
+   ]}
+  ]
+ },
+ campus:{id:"campus",name:"Campus Life",emoji:"🎓",difficulty:"INTERMEDIATE",color:"#FF6B9D",
+  npc:{name:"Prof. Lee",role:"Academic Advisor",avatar:"👩‍🏫"},
+  setting:"You meet with your academic advisor to discuss your thesis progress and future plans.",
+  learningFocus:["Academic English vocabulary","Discussing progress and plans","Formal conversation with a professor"],
+  quickVocab:[{word:"thesis",meaning:"a long academic paper"},{word:"deadline",meaning:"the final date for something"},{word:"methodology",meaning:"system of research methods"},{word:"supervisor",meaning:"a person who oversees your work"}],
+  steps:[
+   {id:1,npc:"Good afternoon! How are you progressing with your thesis?",choices:[
+    {text:"I'm making steady progress, but I have questions about the methodology.",quality:"perfect",exp:15,feedback:{why:"Professional, clear, and shows self-awareness.",better:null,grammarNote:"'Making steady progress' is a common academic phrase.",vocabSpotlight:[{word:"methodology",meaning:"the system of methods used in research"}]}},
+    {text:"Slowly.",quality:"acceptable",exp:5,feedback:{why:"Honest but too brief for an academic meeting.",better:"I'm progressing, but it's been slower than expected.",grammarNote:"Expand your answer with context and reason.",vocabSpotlight:[{word:"progress",meaning:"forward movement toward a goal"}]}},
+    {text:"I not do yet.",quality:"incorrect",exp:0,feedback:{why:"Missing the auxiliary verb 'have' — grammatically wrong.",better:"I haven't started yet, but I plan to begin this week.",grammarNote:"'I haven't done it yet' (Present Perfect) is correct.",vocabSpotlight:[{word:"procrastinate",meaning:"to delay doing something"}]}}
+   ]},
+   {id:2,npc:"What topic have you chosen for your thesis?",choices:[
+    {text:"I'm researching the impact of social media on academic performance.",quality:"perfect",exp:15,feedback:{why:"Clear, specific, and academically framed.",better:null,grammarNote:"'The impact of X on Y' is standard academic research framing.",vocabSpotlight:[{word:"research",meaning:"systematic investigation to discover facts"}]}},
+    {text:"About social media.",quality:"acceptable",exp:5,feedback:{why:"Too vague — your thesis needs a specific angle.",better:"I'm studying how social media affects student performance.",grammarNote:"Be specific: what aspect? Which students?",vocabSpotlight:[{word:"topic",meaning:"the subject being discussed"}]}},
+    {text:"I don't choose yet.",quality:"incorrect",exp:0,feedback:{why:"Grammatically incorrect and concerning at thesis stage.",better:"I haven't decided yet, but I'm considering a topic on AI in education.",grammarNote:"'I haven't + past participle + yet' (Present Perfect) is correct.",vocabSpotlight:[{word:"thesis",meaning:"a long academic paper or dissertation"}]}}
+   ]},
+   {id:3,npc:"Have you reviewed the literature on your topic?",choices:[
+    {text:"Yes, I've reviewed about 15 sources and identified key themes.",quality:"perfect",exp:15,feedback:{why:"Specific number and clear indication of progress.",better:null,grammarNote:"'So far' = up until now. Used with Present Perfect.",vocabSpotlight:[{word:"literature review",meaning:"a summary of existing research on a topic"}]}},
+    {text:"Yes, I read some books.",quality:"acceptable",exp:5,feedback:{why:"Relevant but lacks specificity.",better:"Yes, I've reviewed several journal articles and books on my topic.",grammarNote:"'I've reviewed' (Present Perfect) is more natural than Simple Past here.",vocabSpotlight:[{word:"source",meaning:"a book, article, or document used in research"}]}},
+    {text:"No, I don't read.",quality:"incorrect",exp:0,feedback:{why:"Saying this to your advisor is a serious red flag.",better:"I've started reviewing the literature and plan to complete it this week.",grammarNote:"Even if behind, show a plan: 'I plan to...' / 'I intend to...'",vocabSpotlight:[{word:"literature",meaning:"published works on a subject"}]}}
+   ]},
+   {id:4,npc:"What research method are you planning to use?",choices:[
+    {text:"A mixed-methods approach — surveys for quantitative data and interviews for qualitative insights.",quality:"perfect",exp:15,feedback:{why:"Excellent command of research terminology.",better:null,grammarNote:"'Quantitative' = numerical data. 'Qualitative' = descriptive.",vocabSpotlight:[{word:"mixed-methods",meaning:"combining quantitative and qualitative research"}]}},
+    {text:"I will do questionnaire.",quality:"acceptable",exp:5,feedback:{why:"Correct plan, but missing the article 'a'.",better:"I plan to use a questionnaire.",grammarNote:"'Questionnaire' is countable — use the article 'a'.",vocabSpotlight:[{word:"questionnaire",meaning:"a set of questions for gathering data"}]}},
+    {text:"I don't know yet.",quality:"incorrect",exp:0,feedback:{why:"At thesis stage, your methodology should be decided.",better:"I'm still finalizing, but I'm leaning toward surveys.",grammarNote:"Show you're actively working on it: 'I'm considering / leaning toward...'",vocabSpotlight:[{word:"methodology",meaning:"a system of research methods"}]}}
+   ]},
+   {id:5,npc:"When is your target for submitting the first draft?",choices:[
+    {text:"I'm aiming to submit my first draft by end of next month.",quality:"perfect",exp:15,feedback:{why:"Clear goal with a specific timeline.",better:null,grammarNote:"'Aiming to + verb' shows intent without over-promising.",vocabSpotlight:[{word:"draft",meaning:"an early version of a piece of writing"}]}},
+    {text:"Maybe next month.",quality:"acceptable",exp:5,feedback:{why:"'Maybe' sounds uncertain and unprepared.",better:"I'm targeting the end of next month for my first draft.",grammarNote:"Replace 'maybe' with 'I'm aiming for' or 'I'm targeting'.",vocabSpotlight:[{word:"deadline",meaning:"the last date for completing something"}]}},
+    {text:"I don't know.",quality:"incorrect",exp:0,feedback:{why:"Not having a target date shows a lack of planning.",better:"I'll work with you to establish a realistic timeline.",grammarNote:"Even if unsure, propose working together to set a deadline.",vocabSpotlight:[{word:"timeline",meaning:"a schedule of events or deadlines"}]}}
+   ]},
+   {id:6,npc:"Do you need any support or resources from me?",choices:[
+    {text:"Yes, could you recommend some key journals for my topic?",quality:"perfect",exp:15,feedback:{why:"Specific, practical, and politely phrased.",better:null,grammarNote:"'Could you + verb' is polite and appropriate in academic contexts.",vocabSpotlight:[{word:"journal",meaning:"an academic publication with research articles"}]}},
+    {text:"No, I okay.",quality:"incorrect",exp:0,feedback:{why:"Grammatically wrong — missing 'am'.",better:"No, I'm fine for now, but I'll reach out if needed.",grammarNote:"'I'm okay' or 'I'm fine' (with verb 'am') is correct.",vocabSpotlight:[{word:"resource",meaning:"materials or support available"}]}},
+    {text:"Maybe some reading materials.",quality:"acceptable",exp:5,feedback:{why:"Valid but could be more specific.",better:"Some recommended readings on my topic would be very helpful.",grammarNote:"Be specific in academic requests — what topic, what type?",vocabSpotlight:[{word:"materials",meaning:"things needed for an activity"}]}}
+   ]},
+   {id:7,npc:"I've noticed some inconsistencies in your outline. Let me point them out.",choices:[
+    {text:"Thank you for the feedback. Could you highlight the specific areas?",quality:"perfect",exp:15,feedback:{why:"Open-minded, professional, and proactive.",better:null,grammarNote:"'Highlight' = to draw attention to something specific.",vocabSpotlight:[{word:"feedback",meaning:"comments about how to improve"}]}},
+    {text:"I disagree.",quality:"acceptable",exp:5,feedback:{why:"You can disagree — but you need to explain your reasoning.",better:"Could you elaborate? I'd like to understand your concerns.",grammarNote:"'Could you elaborate?' asks for more detail politely.",vocabSpotlight:[{word:"inconsistency",meaning:"a lack of agreement or logic"}]}},
+    {text:"You are wrong.",quality:"incorrect",exp:0,feedback:{why:"Never say this to a professor — highly disrespectful.",better:"I appreciate your input. Could you tell me more?",grammarNote:"Always respond to a professor's criticism respectfully.",vocabSpotlight:[{word:"respectful",meaning:"showing respect and politeness"}]}}
+   ]},
+   {id:8,npc:"Overall, you're making good progress. Keep it up! See you next week.",choices:[
+    {text:"Thank you, Professor! I'll make sure to be well-prepared for next week.",quality:"perfect",exp:15,feedback:{why:"Warm, grateful, and confirms your commitment.",better:null,grammarNote:"'I'll make sure to + verb' expresses strong intent.",vocabSpotlight:[{word:"prepared",meaning:"ready and organized for something"}]}},
+    {text:"Okay, bye.",quality:"acceptable",exp:5,feedback:{why:"Too casual for ending a meeting with a professor.",better:"Thank you, Professor. See you next week!",grammarNote:"End academic meetings formally.",vocabSpotlight:[{word:"farewell",meaning:"a polite goodbye"}]}},
+    {text:"I know.",quality:"incorrect",exp:0,feedback:{why:"Sounds arrogant when a professor compliments your work.",better:"Thank you, Professor. I'll keep working hard.",grammarNote:"Always accept compliments graciously.",vocabSpotlight:[{word:"gratitude",meaning:"thankfulness"}]}}
+   ]}
+  ]
+ },
+ supermarket:{id:"supermarket",name:"Supermarket",emoji:"🛒",difficulty:"BEGINNER",color:"#A8E6CF",
+  npc:{name:"Jake",role:"Store Assistant",avatar:"🧑‍🦱"},
+  setting:"You're at a large supermarket looking for specific items and need help from a store assistant.",
+  learningFocus:["Asking for help finding items","Understanding directions inside a store","Shopping vocabulary"],
+  quickVocab:[{word:"aisle",meaning:"a passage between shelves"},{word:"organic",meaning:"produced without artificial chemicals"},{word:"discount",meaning:"a reduction in price"},{word:"checkout",meaning:"the area where you pay"}],
+  steps:[
+   {id:1,npc:"Hi there! Can I help you find something today?",choices:[
+    {text:"Yes, please! I'm looking for the bread section.",quality:"perfect",exp:15,feedback:{why:"Polite and clear — a great way to ask for help.",better:null,grammarNote:"'I'm looking for + noun' is natural when searching for something.",vocabSpotlight:[{word:"section",meaning:"a separate area of a store"}]}},
+    {text:"Where bread?",quality:"incorrect",exp:0,feedback:{why:"Grammatically incomplete — missing a verb.",better:"Could you tell me where the bread is?",grammarNote:"Wh- questions need a verb: 'Where is the bread?'",vocabSpotlight:[{word:"aisle",meaning:"a passage between shelves"}]}},
+    {text:"I need bread.",quality:"acceptable",exp:5,feedback:{why:"Clear but could be more polite.",better:"Could you help me find the bread?",grammarNote:"'Could you help me find...' is more natural and polite.",vocabSpotlight:[{word:"locate",meaning:"to find the position of something"}]}}
+   ]},
+   {id:2,npc:"The bread aisle is in section 4, past the dairy section on your left.",choices:[
+    {text:"Got it. Is the organic bread in the same section?",quality:"perfect",exp:15,feedback:{why:"'Got it' confirms understanding, then a relevant follow-up — very natural.",better:null,grammarNote:"'Got it' = I understood. Common in casual conversation.",vocabSpotlight:[{word:"organic",meaning:"produced without artificial chemicals"}]}},
+    {text:"I don't understand.",quality:"acceptable",exp:5,feedback:{why:"Honest, but ask for clarification more specifically.",better:"Sorry, could you repeat that? I'm not sure where section 4 is.",grammarNote:"'Could you repeat that?' asks for help politely.",vocabSpotlight:[{word:"clarify",meaning:"to make something easier to understand"}]}},
+    {text:"What?",quality:"incorrect",exp:0,feedback:{why:"Too blunt and rude in a polite conversation.",better:"I'm sorry, could you say that again?",grammarNote:"'Could you say that again?' or 'Pardon?' are polite ways to ask for repetition.",vocabSpotlight:[{word:"pardon",meaning:"polite word to ask someone to repeat"}]}}
+   ]},
+   {id:3,npc:"Organic bread is one shelf to the right of regular bread. Anything else?",choices:[
+    {text:"Yes, do you have any discounts on fruits today?",quality:"perfect",exp:15,feedback:{why:"Natural transition to the next shopping need.",better:null,grammarNote:"'Do you have any + noun?' is a standard shopping inquiry.",vocabSpotlight:[{word:"discount",meaning:"a reduction in the original price"}]}},
+    {text:"Where is fruit?",quality:"acceptable",exp:5,feedback:{why:"Clear but missing an article.",better:"Where can I find the fruit section?",grammarNote:"'The fruit section' — use the definite article for specific locations.",vocabSpotlight:[{word:"section",meaning:"a specific area in a store"}]}},
+    {text:"Your store is big.",quality:"incorrect",exp:0,feedback:{why:"Not a relevant response to the assistant's question.",better:"Yes, could you help me find the fruit section?",grammarNote:"Stay on topic during a shopping conversation.",vocabSpotlight:[{word:"relevant",meaning:"closely connected to the topic"}]}}
+   ]},
+   {id:4,npc:"Yes! We have a 20% discount on all fruits today. They're in aisle 2.",choices:[
+    {text:"Fantastic! I'll head there now.",quality:"perfect",exp:15,feedback:{why:"Enthusiastic, natural, and action-oriented.",better:null,grammarNote:"'I'll head there now' = I will go there immediately.",vocabSpotlight:[{word:"head to",meaning:"to go toward a place"}]}},
+    {text:"20 percent?",quality:"acceptable",exp:5,feedback:{why:"Confirms a detail but a full response is better.",better:"20% — that's a great deal! I'll grab some.",grammarNote:"Confirming and then responding is more natural.",vocabSpotlight:[{word:"deal",meaning:"a bargain or good offer"}]}},
+    {text:"That is cheap.",quality:"incorrect",exp:0,feedback:{why:"'Cheap' implies low quality. Use 'affordable' or 'great value'.",better:"That's affordable! I'll definitely get some.",grammarNote:"'Cheap' ≠ 'affordable'. Use 'great value', 'a bargain', or 'affordable'.",vocabSpotlight:[{word:"affordable",meaning:"reasonably priced; not expensive"}]}}
+   ]},
+   {id:5,npc:"Is there anything else I can help you with?",choices:[
+    {text:"Could you point me to the checkout, please?",quality:"perfect",exp:15,feedback:{why:"Polite and uses 'point me to' — a natural shopping phrase.",better:null,grammarNote:"'Point me to' = direct me toward.",vocabSpotlight:[{word:"checkout",meaning:"the area where you pay for your items"}]}},
+    {text:"Where pay?",quality:"incorrect",exp:0,feedback:{why:"Grammatically incomplete — missing a verb.",better:"Where can I pay for my items?",grammarNote:"'Where can I + verb?' is the correct question pattern.",vocabSpotlight:[{word:"cashier",meaning:"the person who processes payment"}]}},
+    {text:"No, I'm fine. Thank you for your help!",quality:"perfect",exp:15,feedback:{why:"Polite and warm — a perfect way to end the interaction.",better:null,grammarNote:"'Thank you for your help' is more specific than just 'thank you'.",vocabSpotlight:[{word:"assistance",meaning:"help or support given to someone"}]}}
+   ]},
+   {id:6,npc:"The checkouts are at the front. Do you have a loyalty card?",choices:[
+    {text:"No, I don't. Is it worth signing up for?",quality:"perfect",exp:15,feedback:{why:"Natural follow-up showing genuine interest.",better:null,grammarNote:"'Is it worth + gerund?' = Is it beneficial to do this?",vocabSpotlight:[{word:"loyalty card",meaning:"a card that gives rewards for shopping"}]}},
+    {text:"No have.",quality:"incorrect",exp:0,feedback:{why:"Grammatically incomplete.",better:"No, I don't have one.",grammarNote:"'No, I don't have one' is complete and correct.",vocabSpotlight:[{word:"membership",meaning:"belonging to a group or program"}]}},
+    {text:"No, not yet.",quality:"acceptable",exp:5,feedback:{why:"Brief but understandable.",better:"No, I don't have one yet. How do I sign up?",grammarNote:"A follow-up question like 'How do I sign up?' shows engagement.",vocabSpotlight:[{word:"register",meaning:"to sign up or enroll"}]}}
+   ]},
+   {id:7,npc:"You get 5% back on every purchase. I can sign you up right now if you'd like.",choices:[
+    {text:"That sounds great! I'd love to sign up.",quality:"perfect",exp:15,feedback:{why:"Enthusiastic, polite, and uses 'I'd love to' naturally.",better:null,grammarNote:"'I'd love to' is a warm way to accept an offer.",vocabSpotlight:[{word:"benefit",meaning:"an advantage or reward"}]}},
+    {text:"Okay.",quality:"acceptable",exp:5,feedback:{why:"Agreeable but very flat.",better:"Yes, please! That sounds like a great deal.",grammarNote:"Adding 'Yes, please!' is more natural in casual contexts.",vocabSpotlight:[{word:"enroll",meaning:"to sign up for a program"}]}},
+    {text:"No, I don't want.",quality:"incorrect",exp:0,feedback:{why:"Grammatically incomplete — 'want' needs an object here.",better:"No thank you, I'll pass this time.",grammarNote:"'I'll pass' = I'll skip / decline. A polite way to refuse.",vocabSpotlight:[{word:"decline",meaning:"to politely refuse something"}]}}
+   ]},
+   {id:8,npc:"All done! Welcome to our loyalty program. Have a great shopping experience!",choices:[
+    {text:"Thank you so much! You've been very helpful.",quality:"perfect",exp:15,feedback:{why:"Warm and specific — you acknowledged the assistant's help.",better:null,grammarNote:"'You've been very helpful' uses Present Perfect — natural for evaluating an interaction.",vocabSpotlight:[{word:"helpful",meaning:"ready to give assistance"}]}},
+    {text:"Thanks. Bye.",quality:"acceptable",exp:5,feedback:{why:"Fine but a bit abrupt.",better:"Thank you! Have a great day too!",grammarNote:"Returning a friendly farewell shows warmth.",vocabSpotlight:[{word:"farewell",meaning:"a polite goodbye"}]}},
+    {text:"Finally!",quality:"incorrect",exp:0,feedback:{why:"Sounds impatient and rude after the assistant helped you.",better:"Thank you! That was very quick.",grammarNote:"Always be gracious when someone helps you.",vocabSpotlight:[{word:"courteous",meaning:"polite and considerate"}]}}
+   ]}
+  ]
+ }
+};
+
+const ACHIEVEMENTS=[
+ {id:"first_blood",name:"First Perfect",desc:"Get your first Perfect answer.",icon:"🎯"},
+ {id:"novice_learner",name:"Novice Learner",desc:"Learn 5 new vocabulary words.",icon:"📖"},
+ {id:"word_collector",name:"Word Collector",desc:"Learn 20 vocabulary words.",icon:"📚"},
+ {id:"flawless_run",name:"Flawless Run",desc:"Complete a scenario with 100% Perfect answers.",icon:"👑"},
+ {id:"double_flawless",name:"Double Perfect",desc:"Get 100% Perfect in two different scenarios.",icon:"💎"},
+ {id:"quiz_master",name:"Quiz Master",desc:"Score a perfect 5/5 in Flash Quiz.",icon:"🧠"},
+ {id:"globe_trotter",name:"Globe Trotter",desc:"Unlock 3 different scenarios.",icon:"🌍"},
+ {id:"world_explorer",name:"World Explorer",desc:"Complete all 6 scenarios.",icon:"🗺️"},
+ {id:"exp_500",name:"Half Way There",desc:"Earn 500 total EXP.",icon:"⭐"},
+ {id:"exp_1000",name:"Language Master",desc:"Earn 1000 total EXP.",icon:"🚀"}
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const GS={player:null,currentScenario:null,currentStep:0,sessionEXP:0,sessionAnswers:[],sessionNewWords:[],presMode:false,twTimer:null,quizState:{words:[],current:0,score:0},lastScenarioId:null};
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function calcLevel(exp){return Math.floor(exp/500)+1;}
+function save(){localStorage.setItem('ELS_v3',JSON.stringify(GS.player));}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ═══════════════════════════════════════
+// AUDIO
+// ═══════════════════════════════════════
+const Aud={ctx:null,_i(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();},
+ _t(f,t,d,v){if(!this.ctx)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=t;o.frequency.setValueAtTime(f,this.ctx.currentTime);g.gain.setValueAtTime(v,this.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+d);o.connect(g);g.connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+d);},
+ success(){this._i();this._t(440,'sine',.1,.12);setTimeout(()=>this._t(660,'sine',.2,.12),100);},
+ error(){this._i();this._t(180,'sawtooth',.3,.1);},
+ neutral(){this._i();this._t(330,'triangle',.18,.1);},
+ levelUp(){this._i();[440,554,659,880].forEach((f,i)=>setTimeout(()=>this._t(f,'sine',.3,.1),i*80));}
+};
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function initGame(action){
+ Aud._i();
+ const saved=localStorage.getItem('ELS_v3')||localStorage.getItem('ELS_player_v2');
+ if(saved&&action==='continue'){
+  GS.player=JSON.parse(saved);
+  if(!GS.player.achievements)GS.player.achievements=[];
+  if(!GS.player.flawlessScenarios)GS.player.flawlessScenarios=[];
+  if(!GS.player.totalPerfect)GS.player.totalPerfect=0;
+  updateHub();renderMap();showScreen('screen-hub');
+ }else if(action==='new'){
+  if(saved&&!confirm('Previous progress will be deleted. Continue?'))return;
+  showScreen('screen-setup');
+ }
+}
+let selAv='🧑‍💻';
+function selectAvatar(el,em){document.querySelectorAll('.avatar-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');selAv=em;}
+function completeSetup(){
+ const n=document.getElementById('setup-name').value.trim();
+ if(!n){alert('Please enter your name!');return;}
+ GS.player={name:n,avatar:selAv,totalEXP:0,level:1,completedScenarios:[],scenarioScores:{},vocabLog:[],unlockedScenarios:['cafe'],achievements:[],flawlessScenarios:[],totalPerfect:0};
+ save();updateHub();renderMap();showScreen('screen-hub');
+}
+
+// ═══════════════════════════════════════
+// HUB
+// ═══════════════════════════════════════
+function updateHub(){
+ const p=GS.player;
+ document.getElementById('hub-name').textContent=p.name;
+ document.getElementById('hub-avatar').textContent=p.avatar;
+ const prev=p.level;p.level=calcLevel(p.totalEXP);
+ if(p.level>prev){Aud.levelUp();}
+ document.getElementById('hub-level').textContent='Level '+p.level;
+ const ei=p.totalEXP%500;
+ document.getElementById('hub-exp-text').textContent=ei+' / 500';
+ document.getElementById('hub-exp-fill').style.width=(ei/500*100)+'%';
+ const qb=document.getElementById('quiz-banner');
+ p.vocabLog.length>=4?qb.classList.remove('hidden'):qb.classList.add('hidden');
+ if(p.totalEXP>=500)unlock('exp_500');
+ if(p.totalEXP>=1000)unlock('exp_1000');
+}
+function renderMap(){
+ const grid=document.getElementById('hub-scenarios');grid.innerHTML='';
+ const order=['cafe','interview','airport','doctor','campus','supermarket'];
+ const prereq={cafe:null,interview:'cafe',airport:'interview',doctor:'airport',campus:'doctor',supermarket:'campus'};
+ order.forEach(key=>{
+  const sc=SCENARIOS[key];if(!sc)return;
+  const p=GS.player;
+  const done=p.completedScenarios.includes(key);
+  const unlocked=GS.presMode||p.unlockedScenarios.includes(key);
+  const scores=p.scenarioScores[key];
+  const node=document.createElement('div');node.className='scenario-node';
+  const dot=document.createElement('div');dot.className='node-dot'+(done?' done':unlocked?' active':'');dot.textContent=done?'✓':'';
+  const card=document.createElement('div');card.className='scenario-card'+(unlocked?'':' locked')+(done?' done-card':'');
+  let status='';
+  if(done)status='<span class="status-badge status-done">✓ Completed</span>';
+  else if(unlocked)status='<span class="status-badge status-available">● Available</span>';
+  else{const pre=prereq[key];status='<span class="status-badge status-locked">🔒 '+(pre?'Complete '+SCENARIOS[pre].name+' first':'Locked')+'</span>';}
+  const dc={'BEGINNER':'diff-beginner','INTERMEDIATE':'diff-intermediate','ADVANCED':'diff-advanced'}[sc.difficulty]||'diff-beginner';
+  let stars='';if(scores){const pct=Math.round(scores.perfect/scores.total*100);stars='<span class="sc-stars">'+(pct===100?'⭐⭐⭐':pct>=70?'⭐⭐':pct>=40?'⭐':'')+'</span><span style="font-size:.75rem;color:var(--txt3);margin-left:.3rem">'+scores.perfect+'/'+scores.total+' perfect</span>';}
+  card.innerHTML='<div class="sc-emoji">'+sc.emoji+'</div><div class="sc-info"><div class="sc-name">'+sc.name+'</div><div class="sc-setting">'+sc.setting+'</div><div class="sc-footer">'+status+'<span class="diff-badge '+dc+'">'+sc.difficulty+'</span>'+stars+'</div></div>';
+  if(unlocked)card.onclick=()=>showIntro(key);
+  node.appendChild(dot);node.appendChild(card);grid.appendChild(node);
+ });
+}
+
+// ═══════════════════════════════════════
+// INTRO & GAME
+// ═══════════════════════════════════════
+function showIntro(id){
+ const sc=SCENARIOS[id];
+ GS.currentScenario=sc;GS.currentStep=0;GS.sessionEXP=0;GS.sessionAnswers=[];GS.sessionNewWords=[];GS.lastScenarioId=id;
+ document.getElementById('intro-emoji').textContent=sc.emoji;
+ document.getElementById('intro-title').textContent=sc.name;
+ document.getElementById('intro-setting').textContent=sc.setting;
+ document.getElementById('intro-focus').innerHTML=sc.learningFocus.map(f=>'<li>'+f+'</li>').join('');
+ document.getElementById('intro-vocab').innerHTML=sc.quickVocab.map(v=>'<div class="vp-card"><div class="vp-word">'+v.word+'</div><div class="vp-meaning">'+v.meaning+'</div></div>').join('');
+ showScreen('screen-intro');
+}
+function startDialogue(){
+ showScreen('screen-game');const sc=GS.currentScenario;
+ document.getElementById('game-scenario-name').textContent=sc.name;
+ document.getElementById('game-npc-avatar').textContent=sc.npc.avatar;
+ document.getElementById('game-npc-wrap').style.background=sc.color;
+ document.getElementById('game-npc-name').textContent=sc.npc.name+' · '+sc.npc.role;
+ loadStep(0);
+}
+function loadStep(i){
+ const sc=GS.currentScenario,step=sc.steps[i];
+ document.getElementById('game-progress').textContent='Step '+(i+1)+' of '+sc.steps.length;
+ document.getElementById('game-context-tag').textContent='📍 '+sc.name;
+ document.getElementById('game-feedback').classList.remove('show');
+ const dial=document.getElementById('game-npc-dialogue'),cur=document.getElementById('tw-cursor');
+ dial.textContent='';cur.style.display='inline-block';
+ if(GS.twTimer)clearInterval(GS.twTimer);
+ if(GS.presMode){dial.textContent=step.npc;cur.style.display='none';}
+ else{let j=0;GS.twTimer=setInterval(()=>{if(j<step.npc.length){dial.textContent+=step.npc.charAt(j++);}else{clearInterval(GS.twTimer);cur.style.display='none';}},26);}
+ const cont=document.getElementById('game-choices-container');cont.innerHTML='';
+ const L=['A','B','C','D'];
+ step.choices.forEach((ch,idx)=>{
+  const btn=document.createElement('button');btn.className='choice-btn';
+  btn.innerHTML='<span class="choice-letter">'+L[idx]+'</span><span>'+ch.text+'</span>';
+  btn.onclick=()=>pick(idx);cont.appendChild(btn);
+ });
+}
+function pick(idx){
+ const step=GS.currentScenario.steps[GS.currentStep],ch=step.choices[idx];
+ document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+ if(ch.quality==='perfect')Aud.success();else if(ch.quality==='acceptable')Aud.neutral();else Aud.error();
+ GS.sessionEXP+=ch.exp;GS.sessionAnswers.push(ch.quality);
+ if(ch.quality==='perfect'){GS.player.totalPerfect++;unlock('first_blood');}
+ if(ch.feedback.vocabSpotlight)ch.feedback.vocabSpotlight.forEach(v=>{if(!GS.sessionNewWords.find(w=>w.word===v.word))GS.sessionNewWords.push({...v,scenario:GS.currentScenario.id});});
+ const ee=document.getElementById('game-session-exp');ee.textContent=GS.sessionEXP;ee.style.animation='none';requestAnimationFrame(()=>ee.style.animation='expPop .5s ease');
+ const fb=document.getElementById('fb-badge');fb.className='fb-badge '+ch.quality;fb.textContent=ch.quality==='perfect'?'✅ PERFECT':ch.quality==='acceptable'?'⚠️ ACCEPTABLE':'❌ INCORRECT';
+ document.getElementById('fb-exp').textContent='+'+ch.exp+' EXP';
+ document.getElementById('fb-why').textContent=ch.feedback.why;
+ document.getElementById('fb-grammar').textContent=ch.feedback.grammarNote;
+ const bs=document.getElementById('fb-better-section');
+ if(ch.quality!=='perfect'&&ch.feedback.better){bs.style.display='block';document.getElementById('fb-better').textContent=ch.feedback.better;}else bs.style.display='none';
+ const vs=document.getElementById('fb-vocab-section');
+ if(ch.feedback.vocabSpotlight&&ch.feedback.vocabSpotlight.length){const v=ch.feedback.vocabSpotlight[0];vs.style.display='block';document.getElementById('fb-vocab').innerHTML='<span style="color:var(--primary);font-family:var(--font);font-weight:800;font-size:1.05rem">'+v.word+'</span><br><span style="color:var(--txt)">'+v.meaning+'</span>';}else vs.style.display='none';
+ document.getElementById('game-feedback').classList.add('show');
+}
+function nextStep(){GS.currentStep++;if(GS.currentStep<GS.currentScenario.steps.length)loadStep(GS.currentStep);else finishScenario();}
+
+// ═══════════════════════════════════════
+// COMPLETE
+// ═══════════════════════════════════════
+function finishScenario(){
+ const p=GS.player,sc=GS.currentScenario;
+ const tot=sc.steps.length,perf=GS.sessionAnswers.filter(a=>a==='perfect').length,pct=Math.round(perf/tot*100);
+ if(pct===100){unlock('flawless_run');if(!p.flawlessScenarios.includes(sc.id))p.flawlessScenarios.push(sc.id);if(p.flawlessScenarios.length>=2)unlock('double_flawless');}
+ let badge='💪 Keep Practicing';if(pct===100)badge='🏆 Native Speaker Level';else if(pct>=70)badge='⭐ Very Fluent';else if(pct>=40)badge='📚 Keep Learning';
+ p.totalEXP+=GS.sessionEXP;
+ if(!p.completedScenarios.includes(sc.id))p.completedScenarios.push(sc.id);
+ if(p.completedScenarios.length>=6)unlock('world_explorer');
+ const um={cafe:'interview',interview:'airport',airport:'doctor',doctor:'campus',campus:'supermarket'};
+ const nx=um[sc.id];if(nx&&!p.unlockedScenarios.includes(nx))p.unlockedScenarios.push(nx);
+ if(p.unlockedScenarios.length>=3)unlock('globe_trotter');
+ const prev=p.scenarioScores[sc.id];if(!prev||perf>prev.perfect)p.scenarioScores[sc.id]={perfect:perf,total:tot,badge};
+ GS.sessionNewWords.forEach(nw=>{if(!p.vocabLog.find(w=>w.word===nw.word))p.vocabLog.push(nw);});
+ if(p.vocabLog.length>=5)unlock('novice_learner');if(p.vocabLog.length>=20)unlock('word_collector');
+ save();updateHub();
+ document.getElementById('complete-score').textContent=pct+'%';
+ document.getElementById('complete-badge').textContent=badge;
+ document.getElementById('complete-exp').textContent='+'+GS.sessionEXP;
+ document.getElementById('complete-vocab').textContent=GS.sessionNewWords.length;
+ document.getElementById('complete-perfect').textContent=perf+'/'+tot;
+ showScreen('screen-complete');confetti();
+}
+function replayScenario(){if(GS.lastScenarioId)showIntro(GS.lastScenarioId);}
+function confetti(){
+ const c=document.getElementById('confetti-container');c.innerHTML='';
+ const cols=['#7C6FFF','#FF6B9D','#00E5C3','#FFD166','#FF5E5B'];
+ for(let i=0;i<55;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText='left:'+Math.random()*100+'vw;background:'+cols[~~(Math.random()*cols.length)]+';width:'+(7+Math.random()*9)+'px;height:'+(7+Math.random()*9)+'px;border-radius:'+(Math.random()>.5?'50%':'2px')+';animation-duration:'+(2+Math.random()*2)+'s;animation-delay:'+(Math.random()*1.5)+'s;';c.appendChild(el);}
+ setTimeout(()=>c.innerHTML='',7000);
+}
+
+// ═══════════════════════════════════════
+// ACHIEVEMENTS
+// ═══════════════════════════════════════
+function unlock(id){
+ const p=GS.player;if(p.achievements.includes(id))return;p.achievements.push(id);
+ const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a)return;
+ document.getElementById('toast-text').textContent=a.name;
+ const t=document.getElementById('toast');t.classList.add('show');Aud.success();
+ setTimeout(()=>t.classList.remove('show'),4000);save();
+}
+function renderAchievements(){
+ document.getElementById('ach-count-label').textContent=ACHIEVEMENTS.length;
+ document.getElementById('ach-list-container').innerHTML=ACHIEVEMENTS.map(a=>{
+  const u=GS.player.achievements.includes(a.id);
+  return'<div class="ach-card '+(u?'unlocked':'')+'"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-name" style="color:'+(u?'var(--gold)':'var(--txt2)')+'">'+a.name+'</div><div class="ach-desc">'+a.desc+'</div></div></div>';
+ }).join('');
+}
+
+// ═══════════════════════════════════════
+// VOCAB LOG
+// ═══════════════════════════════════════
+function renderVocabLog(){
+ const s=document.getElementById('vocab-search').value.toLowerCase(),f=document.getElementById('vocab-filter').value,p=GS.player;
+ document.getElementById('vocab-count').textContent='You have learned '+p.vocabLog.length+' word'+(p.vocabLog.length!==1?'s':'')+'!';
+ let list=[...p.vocabLog];
+ if(f!=='all')list=list.filter(v=>v.scenario===f);
+ if(s)list=list.filter(v=>v.word.toLowerCase().includes(s)||v.meaning.toLowerCase().includes(s));
+ const c=document.getElementById('vocab-list-container');
+ if(!list.length){c.innerHTML='<p style="color:var(--txt2)">No words found.</p>';return;}
+ c.innerHTML=list.map(v=>'<div class="vocab-item"><div class="v-word">'+v.word+'</div><div class="v-meaning">'+v.meaning+'</div><span class="scenario-tag">'+(SCENARIOS[v.scenario]?.name||'General')+'</span></div>').join('');
+}
+
+// ═══════════════════════════════════════
+// FLASH QUIZ
+// ═══════════════════════════════════════
+function startQuiz(){
+ const words=GS.player.vocabLog;
+ if(words.length<4){alert('You need at least 4 words in your dictionary to start the quiz.');return;}
+ GS.quizState={words:shuffle(words).slice(0,Math.min(5,words.length)),current:0,score:0};
+ document.getElementById('quiz-total').textContent=GS.quizState.words.length;
+ loadQ();showScreen('screen-quiz');
+}
+function loadQ(){
+ const qs=GS.quizState,curr=qs.words[qs.current];
+ document.getElementById('quiz-score').textContent=qs.score;
+ document.getElementById('quiz-exp').textContent=qs.score*10;
+ document.getElementById('quiz-word').textContent=curr.word;
+ document.getElementById('quiz-prog-fill').style.width=(qs.current/qs.words.length*100)+'%';
+ const pool=GS.player.vocabLog.filter(w=>w.word!==curr.word);
+ const opts=shuffle([curr,...shuffle(pool).slice(0,Math.min(2,pool.length))]);
+ const c=document.getElementById('quiz-options');c.innerHTML='';
+ opts.forEach(opt=>{const btn=document.createElement('button');btn.className='btn';btn.style.cssText='text-align:left;padding:1rem;font-size:.9rem;';btn.textContent=opt.meaning;btn.onclick=()=>ansQ(opt.word===curr.word,btn);c.appendChild(btn);});
+}
+function ansQ(ok,btn){
+ document.querySelectorAll('#quiz-options .btn').forEach(b=>b.disabled=true);
+ if(ok){btn.style.background='var(--accent)';btn.style.color='var(--bg)';GS.quizState.score++;Aud.success();}else{btn.style.background='var(--danger)';btn.style.color='white';Aud.error();}
+ document.getElementById('quiz-score').textContent=GS.quizState.score;
+ document.getElementById('quiz-exp').textContent=GS.quizState.score*10;
+ setTimeout(()=>{GS.quizState.current++;if(GS.quizState.current<GS.quizState.words.length)loadQ();else doneQuiz();},900);
+}
+function doneQuiz(){
+ const qs=GS.quizState,exp=qs.score*10;GS.player.totalEXP+=exp;
+ if(qs.score===qs.words.length)unlock('quiz_master');
+ save();updateHub();alert('Quiz Complete! Score: '+qs.score+'/'+qs.words.length+' — You earned '+exp+' EXP!');showScreen('screen-hub');
+}
+function endQuiz(){showScreen('screen-hub');}
+
+// ═══════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════
+function renderStats(){
+ const p=GS.player;
+ const stats=[{val:p.totalEXP,lbl:'Total EXP'},{val:'Lv.'+p.level,lbl:'Current Level'},{val:p.vocabLog.length,lbl:'Words Learned'},{val:p.completedScenarios.length+'/6',lbl:'Scenarios Done'},{val:p.achievements.length+'/'+ACHIEVEMENTS.length,lbl:'Achievements'},{val:p.flawlessScenarios?p.flawlessScenarios.length:0,lbl:'Flawless Runs'}];
+ document.getElementById('stats-grid').innerHTML=stats.map(s=>'<div class="stats-card"><div class="s-val">'+s.val+'</div><div class="s-lbl">'+s.lbl+'</div></div>').join('');
+ const pl=document.getElementById('perf-list');
+ if(!Object.keys(p.scenarioScores).length){pl.innerHTML='<p style="color:var(--txt2)">Complete scenarios to see your performance here.</p>';return;}
+ pl.innerHTML=Object.entries(p.scenarioScores).map(([id,sc])=>{
+  const scenario=SCENARIOS[id];if(!scenario)return'';
+  const pct=Math.round(sc.perfect/sc.total*100);
+  return'<div class="vocab-item" style="border-left-color:'+scenario.color+'"><div class="v-word">'+scenario.emoji+' '+scenario.name+'</div><div class="v-meaning">'+sc.perfect+'/'+sc.total+' perfect answers ('+pct+'%)</div><div class="perf-bar-wrap"><div class="perf-bar-fill" style="width:'+pct+'%"></div></div><span class="scenario-tag" style="margin-top:.5rem;display:inline-block">'+sc.badge+'</span></div>';
+ }).join('');
+}
+
+// ═══════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════
+document.addEventListener('keydown',e=>{
+ if((e.key==='p'||e.key==='P')&&document.getElementById('screen-hub').classList.contains('active')){
+  GS.presMode=!GS.presMode;document.getElementById('pres-badge').style.display=GS.presMode?'block':'none';renderMap();
+ }
+});
+// Auto-render stats when screen becomes active
+new MutationObserver(()=>{if(document.getElementById('screen-stats').classList.contains('active'))renderStats();}).observe(document.getElementById('screen-stats'),{attributeFilter:['class']});
+
+// ═══════════════════════════════════════
+// ON LOAD
+// ═══════════════════════════════════════
+window.onload=()=>{
+ const saved=localStorage.getItem('ELS_v3')||localStorage.getItem('ELS_player_v2');
+ const btn=document.getElementById('btn-continue');
+ if(saved){const d=JSON.parse(saved);btn.textContent='▶ Continue ('+d.name+')';btn.disabled=false;}
+ else btn.disabled=true;
+};
+</script>
+</body>
+</html>
